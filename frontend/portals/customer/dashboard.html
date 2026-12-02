@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Hub — SecondServe</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../css/variables.css" />
+  <link rel="stylesheet" href="../../css/reset.css" />
+  <link rel="stylesheet" href="../../css/components.css" />
+  <link rel="stylesheet" href="../../css/dashboard.css" />
+  <link rel="stylesheet" href="../../css/customer-chatbot.css" />
+</head>
+<body data-page="customer-dashboard">
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div>
+        <a href="../../index.html" class="brand-logo">
+          <span class="brand-mark">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+              <path d="M3 3v5h5" />
+              <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+              <path d="M16 16h5v5" />
+            </svg>
+          </span>
+          <span>SecondServe</span>
+        </a>
+        <nav class="sidebar-nav" aria-label="Customer navigation">
+          <span class="sidebar-label">Customer Portal</span>
+          <a href="dashboard.html" class="nav-item is-active" aria-current="page">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            <span>My Hub</span>
+          </a>
+          <a href="explore.html" class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <span>Explore Providers</span>
+          </a>
+          <a href="bookings.html" class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            <span>Bookings &amp; Waitlists</span>
+          </a>
+          <a href="feedback.html" class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3z"/></svg>
+            <span>Patient Feedback</span>
+          </a>
+          <a href="payments.html" class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+            <span>Payments &amp; Refunds</span>
+          </a>
+          <a href="profile.html" class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span>Profile &amp; Alerts</span>
+            <span class="badge badge-coral" id="unreadNotifCount" hidden>0</span>
+          </a>
+        </nav>
+      </div>
+      <div class="sidebar-footer">
+        <div class="user-chip">
+          <div class="user-avatar" id="sidebarAvatar">CU</div>
+          <div class="user-meta">
+            <strong id="sidebarUserName">Customer</strong>
+            <span>Customer account</span>
+          </div>
+        </div>
+        <button type="button" class="btn-logout" id="logoutBtn">Sign Out</button>
+      </div>
+    </aside>
+
+    <main class="main-workspace">
+      <!-- Live Priority Recovery Offers Banner -->
+      <div id="urgentOffersContainer" style="margin-bottom:24px;"></div>
+
+      <section id="customerConfirmationPanel" class="customer-confirmation-panel" aria-live="polite" aria-atomic="true" hidden>
+        <div class="confirmation-panel-heading">
+          <div class="confirmation-checkmark" aria-hidden="true">✓</div>
+          <div>
+            <span class="confirmation-eyebrow">SECOND SERVE · SLOT SECURED</span>
+            <h2>Your appointment is confirmed</h2>
+            <p>Your accepted priority slot is locked in. Here are the details.</p>
+          </div>
+          <a href="bookings.html" class="confirmation-history-link">View booking history <span aria-hidden="true">→</span></a>
+        </div>
+        <div id="customerConfirmationList" class="confirmation-list"></div>
+      </section>
+
+      <div class="page-header">
+        <div>
+          <h1 id="welcomeCustomerTitle">Welcome back</h1>
+          <p>Track your priority slot offers, confirmed appointments, and active waiting lists.</p>
+        </div>
+        <a href="explore.html" class="btn btn-primary">+ Find Earlier Appointments</a>
+      </div>
+
+      <!-- KPI Summary Cards -->
+      <section class="kpi-grid">
+        <div class="kpi-card kpi-card-highlight">
+          <div class="kpi-label">ACTIVE PRIORITY OFFERS</div>
+          <div class="kpi-value" id="kpiActiveOffers">0</div>
+          <div class="kpi-sub">Time-limited recovered slots</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-label">APPOINTMENTS &amp; REQUESTS</div>
+          <div class="kpi-value" id="kpiUpcomingCount">0</div>
+          <div class="kpi-sub">Confirmed or awaiting provider confirmation</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-label">ACTIVE WAITLISTS</div>
+          <div class="kpi-value" id="kpiWaitlistCount">0</div>
+          <div class="kpi-sub">Monitored by matching engine</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-label">EARLIER SLOTS CLAIMED</div>
+          <div class="kpi-value" id="kpiRecoveredWins">0</div>
+          <div class="kpi-sub">Recovered via SecondServe</div>
+        </div>
+      </section>
+
+      <section class="panel-card appointment-download-panel dashboard-appointment-downloads">
+        <div class="panel-header">
+          <div>
+            <h2>Confirmed Treatment PDF Downloads</h2>
+            <p>Choose a confirmed appointment to download its detailed confirmation PDF.</p>
+          </div>
+          <a href="bookings.html" class="btn btn-outline btn-sm">All bookings</a>
+        </div>
+        <div id="dashboardAppointmentDownloadList" class="appointment-download-list"></div>
+      </section>
+
+      <section class="panel-card" style="display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-bottom:24px;border-left:4px solid var(--color-coral);">
+        <div>
+          <span class="badge badge-lime">NEW · PATIENT BILLING</span>
+          <h2 style="margin:10px 0 5px;">Payments &amp; Refunds</h2>
+          <p style="max-width:660px;color:var(--color-text-secondary);font-size:0.88rem;">Pay appointment fees with Razorpay from SecondServe and track a full refund request if a paid appointment is cancelled.</p>
+        </div>
+        <a href="payments.html" class="btn btn-primary">Open payment center</a>
+      </section>
+
+      <section class="panel-card dashboard-notifications-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Recent Notifications</h2>
+            <p>Updates about your appointments and priority slot offers.</p>
+          </div>
+          <a href="profile.html" class="btn btn-outline btn-sm">View all alerts</a>
+        </div>
+        <div id="customerDashboardNotificationsList" class="customer-notification-list" aria-live="polite"></div>
+      </section>
+
+      <!-- Upcoming Appointments and Booking Requests -->
+      <section class="panel-card" style="margin-bottom:24px;">
+        <div class="panel-header">
+          <h2>Upcoming Appointments &amp; Requests</h2>
+          <a href="bookings.html" class="btn btn-outline btn-sm">Manage All Bookings</a>
+        </div>
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Business / Clinic</th>
+                <th>Service</th>
+                <th>Scheduled Window</th>
+                <th>Booking Status</th>
+              </tr>
+            </thead>
+            <tbody id="customerUpcomingBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Active Waitlist Requests -->
+      <section>
+        <div class="panel-header" style="margin-bottom:14px;">
+          <h2>My Active Waiting-List Requests</h2>
+          <a href="explore.html" class="btn btn-outline btn-sm">+ Join Another Waitlist</a>
+        </div>
+        <div class="cards-grid-3" id="customerWaitlistGrid"></div>
+      </section>
+    </main>
+  </div>
+
+  <div class="ss-chat" id="secondserveChat">
+    <section class="ss-chat-panel" id="secondserveChatPanel" role="dialog" aria-labelledby="ssChatTitle" aria-hidden="true" hidden>
+      <header class="ss-chat-header">
+        <span class="ss-chat-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none">
+            <path d="M23.7 10.1a10.7 10.7 0 1 0 1.1 10.2" />
+            <path d="M24.7 5.5v6.2h-6.2" />
+            <path d="M10.1 16c0-1.8 2.2-2.6 3.4-.9l2.5 2.8 2.5-2.8c1.3-1.7 3.5-.9 3.5.9 0 .9-.5 1.6-1.1 2.2L16 24l-4.9-3.8c-.6-.6-1-1.3-1-2.2Z" />
+          </svg>
+        </span>
+        <div class="ss-chat-heading">
+          <span class="ss-chat-kicker">SECONDS MATTER. WE'RE HERE.</span>
+          <h2 id="ssChatTitle">SecondServe Guide</h2>
+          <span class="ss-chat-status"><i aria-hidden="true"></i> Provider info assistant</span>
+        </div>
+        <button class="ss-chat-close" id="ssChatClose" type="button" aria-label="Close chat">×</button>
+      </header>
+      <div class="ss-chat-messages" id="ssChatMessages" aria-live="polite" aria-relevant="additions text">
+        <article class="ss-chat-message ss-chat-message-bot">
+          <span class="ss-chat-avatar" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none">
+              <path d="M23.7 10.1a10.7 10.7 0 1 0 1.1 10.2" />
+              <path d="M24.7 5.5v6.2h-6.2" />
+              <path d="M10.1 16c0-1.8 2.2-2.6 3.4-.9l2.5 2.8 2.5-2.8c1.3-1.7 3.5-.9 3.5.9 0 .9-.5 1.6-1.1 2.2L16 24l-4.9-3.8c-.6-.6-1-1.3-1-2.2Z" />
+            </svg>
+          </span>
+          <div class="ss-chat-bubble">
+            <p>Hi! Ask naturally about services, prices, duration, slots, provider hours or locations, booking steps, your waitlist, or payment status. For medical advice, please contact a healthcare professional.</p>
+            <time>JUST NOW</time>
+          </div>
+        </article>
+        <div class="ss-chat-suggestions" id="ssChatSuggestions" aria-label="Suggested questions">
+          <button type="button" data-chat-question="List all services and prices">Services &amp; prices</button>
+          <button type="button" data-chat-question="Show available appointment slots">Available slots</button>
+          <button type="button" data-chat-question="What are the provider opening hours?">Hours</button>
+          <button type="button" data-chat-question="Where is the provider located?">Locations</button>
+          <button type="button" data-chat-question="What is my booking status?">My bookings</button>
+          <button type="button" data-chat-question="What is my waitlist status?">My waitlist</button>
+          <button type="button" data-chat-question="What is my payment and refund status?">Payments</button>
+        </div>
+      </div>
+      <form class="ss-chat-compose" id="ssChatForm">
+        <label class="sr-only" for="ssChatInput">Ask SecondServe Guide a question</label>
+        <input id="ssChatInput" type="text" maxlength="240" autocomplete="off" placeholder="Ask about services, bookings, hours..." />
+        <button type="submit" aria-label="Send message">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m4 4 16 8-16 8 3-8-3-8Z" /><path d="M7 12h13" /></svg>
+        </button>
+      </form>
+      <div class="ss-chat-footnote">Answers use provider listings in SecondServe.</div>
+    </section>
+    <button class="ss-chat-launcher" id="ssChatLauncher" type="button" aria-label="Open SecondServe Guide" aria-expanded="false" aria-controls="secondserveChatPanel">
+      <span class="ss-chat-launcher-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" fill="none">
+          <path d="M23.7 10.1a10.7 10.7 0 1 0 1.1 10.2" />
+          <path d="M24.7 5.5v6.2h-6.2" />
+          <path d="M10.1 16c0-1.8 2.2-2.6 3.4-.9l2.5 2.8 2.5-2.8c1.3-1.7 3.5-.9 3.5.9 0 .9-.5 1.6-1.1 2.2L16 24l-4.9-3.8c-.6-.6-1-1.3-1-2.2Z" />
+        </svg>
+      </span>
+      <span class="ss-chat-launcher-label">Ask SecondServe</span>
+      <span class="ss-chat-launcher-spark" aria-hidden="true">✦</span>
+    </button>
+  </div>
+
+  <div id="offerConfirmModal" class="offer-confirm-backdrop" aria-hidden="true">
+    <section class="offer-confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="offerConfirmTitle">
+      <span class="offer-confirm-eyebrow">PRIORITY SLOT · FINAL CHECK</span>
+      <h2 id="offerConfirmTitle">Confirm this appointment?</h2>
+      <p class="offer-confirm-intro">Review the treatment and appointment details before accepting this offer.</p>
+      <div id="offerConfirmDetails" class="offer-confirm-details"></div>
+      <p class="offer-confirm-note">Confirming reserves this appointment for you. Payment is handled separately in your payment center.</p>
+      <div class="offer-confirm-actions">
+        <button type="button" class="btn btn-outline" id="cancelOfferConfirm">Not now</button>
+        <button type="button" class="btn btn-lime" id="confirmOfferAccept">Confirm appointment</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- Firebase Compat SDKs + Config (Must load BEFORE config.js and api.js) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="../../js/config.js"></script>
+  <script src="../../js/ui.js"></script>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/auth.js"></script>
+  <script src="../../js/customer-dashboard.js"></script>
+  <script src="../../js/customer-chatbot.js"></script>
+</body>
+</html>

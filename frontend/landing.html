@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SecondServe — Slot Recovery Platform</title>
+  <link rel="stylesheet" href="css/variables.css" />
+  <link rel="stylesheet" href="css/reset.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/landing.css" />
+</head>
+<body>
+  <div class="ambient-orb orb-1" aria-hidden="true"></div>
+  <div class="ambient-orb orb-2" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a href="landing.html" class="brand-logo">
+        <span class="brand-mark">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+            <path d="M3 3v5h5" />
+            <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+            <path d="M16 16h5v5" />
+          </svg>
+        </span>
+        <span>SecondServe</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Landing sections">
+        <a href="#workflow">How It Works</a>
+        <a href="#calculator">ROI Simulator</a>
+        <a href="#portals">Role Portals</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a href="business-login.html" class="btn btn-outline btn-sm">Provider Sign In</a>
+        <a href="register.html" class="btn btn-primary btn-sm">Get Started</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero Section with Floating Glass Widgets & Live Simulator -->
+    <section class="hero-section">
+      <div class="container hero-grid">
+        <div class="hero-copy-col">
+          <div class="hero-eyebrow">
+            <span class="status-dot"></span>
+            LIVE SLOT RECOVERY ENGINE · 15-MIN PRIORITY LOCK
+          </div>
+
+          <h1 class="hero-title">
+            Turn cancelled appointments into <span>recovered revenue</span> automatically.
+          </h1>
+
+          <p class="hero-subtitle">
+            When a client cancels last-minute, SecondServe ranks your smart waitlist, dispatches timed priority offers, and locks in the replacement booking in seconds.
+          </p>
+
+          <div class="hero-cta-group">
+            <a href="register.html?role=BUSINESS" class="btn btn-primary btn-lg">Launch Business Portal</a>
+            <a href="#portals" class="btn btn-outline btn-lg">Explore Provider Workspace →</a>
+          </div>
+
+          <div class="hero-trust-strip">
+            <span><strong>&lt; 15 sec</strong>Avg. replacement match</span>
+            <span><strong>94.2%</strong>Cancelled slot fill rate</span>
+            <span><strong>Zero</strong>Double-booking conflicts</span>
+          </div>
+        </div>
+
+        <!-- Floating Stage -->
+        <div class="hero-visual-stage">
+          <div class="floating-pill floating-pill-top">
+            <span class="pill-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+              </svg>
+            </span>
+            <div>
+              <div class="floating-pill-label">REVENUE SAVED</div>
+              <div>+₹2,800 Recovered</div>
+            </div>
+          </div>
+
+          <div class="simulator-card">
+            <div class="sim-header">
+              <span>LIVE TELEMETRY · DR. RAO STUDIO</span>
+              <span class="sim-online-tag">NODE #01 ONLINE</span>
+            </div>
+
+            <div class="sim-slot-box">
+              <span id="simSlotStatusBadge" class="badge badge-navy">BOOKED</span>
+              <h3>Laser Root Canal Consultation · 4:00 PM</h3>
+              <p id="simSlotAssignee" class="sim-assignee">
+                Assigned to: <strong>Rohan M.</strong> (Confirmed)
+              </p>
+            </div>
+
+            <div class="sim-steps">
+              <div id="simStep1" class="sim-step">
+                <span class="sim-step-num">01</span>
+                <span>Detect cancellation &amp; quarantine open 60-min slot</span>
+              </div>
+              <div id="simStep2" class="sim-step">
+                <span class="sim-step-num">02</span>
+                <span>Score waitlist by service fit, window &amp; urgency</span>
+              </div>
+              <div id="simStep3" class="sim-step">
+                <span class="sim-step-num">03</span>
+                <span>Dispatch 15-min countdown offer &amp; lock booking</span>
+              </div>
+            </div>
+
+            <button id="simulateCancellationBtn" class="btn btn-lime" style="width:100%;">
+              Simulate 4:00 PM Cancellation
+            </button>
+          </div>
+
+          <div class="floating-pill floating-pill-bottom">
+            <span class="pill-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>
+              </svg>
+            </span>
+            <div>
+              <div class="floating-pill-label">TOP WAITLIST MATCH</div>
+              <div> 15-min countdown offer</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Visual Workflow Cards -->
+    <section id="workflow" class="section-block">
+      <div class="container">
+        <div class="section-header">
+          <span class="badge badge-neutral">AUTOMATED PIPELINE</span>
+          <h2>Designed for clinics, salons, and studios where empty chairs cost real money.</h2>
+          <p>Every cancelled window moves through an atomic three-stage recovery loop—zero manual phone tag required.</p>
+        </div>
+
+        <div class="grid-3">
+          <article class="card feature-card">
+            <div class="feature-icon-box">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+              </svg>
+            </div>
+            <h3>Instant Slot Quarantine</h3>
+            <p>
+              Cancelled slots enter a protected recovery state so public walk-ins cannot collide with active priority offers.
+            </p>
+          </article>
+
+          <article class="card feature-card">
+            <div class="feature-icon-box">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+              </svg>
+            </div>
+            <h3>Priority Waitlist Scoring</h3>
+            <p>
+              Matches service duration, preferred time windows, and queue seniority to notify the highest-intent client first.
+            </p>
+          </article>
+
+          <article class="card feature-card">
+            <div class="feature-icon-box">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              </svg>
+            </div>
+            <h3>Atomic One-Tap Claim</h3>
+            <p>
+              Clients accept from their portal before the countdown expires; missed offers auto-cascade to the next candidate.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Revenue Calculator -->
+    <section id="calculator" class="section-block" style="padding-top:20px;">
+      <div class="container">
+        <div class="calc-banner">
+          <div>
+            <span class="badge badge-lime">INTERACTIVE ROI ESTIMATOR</span>
+            <h2 style="color:#FFFFFF; font-size:clamp(1.65rem, 2.8vw, 2.15rem); margin:16px 0 10px; line-height:1.18;">See how much lost revenue you recover monthly.</h2>
+            <p style="color:#F4B8C8; font-size:0.94rem; margin-bottom:24px; line-height:1.6;">
+              Drag the slider to match your clinic or studio's weekly last-minute cancellations.
+            </p>
+            <label for="calcSlider" style="font-family:var(--font-mono); font-size:0.82rem; color:#FFD6E2; letter-spacing:0.04em;">
+              WEEKLY CANCELLATIONS: <strong id="calcCancelCount" style="color:#FFFFFF;">8</strong> SLOTS / WEEK
+            </label>
+            <input id="calcSlider" class="calc-slider" type="range" min="2" max="30" value="8" />
+            <div class="calc-scale-labels">
+              <span>2 / wk</span>
+              <span>15 / wk</span>
+              <span>30 / wk</span>
+            </div>
+          </div>
+
+          <div class="calc-result-box">
+            <div style="font-family:var(--font-mono); font-size:11px; color:#F4B8C8; letter-spacing:0.08em;">
+              ESTIMATED MONTHLY RECOVERED REVENUE
+            </div>
+            <div id="calcRevenueOutput" class="calc-output-num">
+              ₹51,840
+            </div>
+            <div style="font-size:0.82rem; color:#E8C5D0; line-height:1.5;">
+              Calculated at ₹1,800 avg. appointment value · 90% automated fill rate
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Role Portals Preview -->
+    <section id="portals" class="section-block" style="padding-top:20px;">
+      <div class="container">
+        <div class="section-header">
+          <span class="badge badge-neutral">ROLE PORTALS</span>
+          <h2>Choose the portal that fits you.</h2>
+          <p>Manage your business or find and book your next appointment.</p>
+        </div>
+
+        <div class="grid-3 portal-role-grid">
+          <article class="card portal-card">
+            <div>
+              <div class="portal-card-head">
+                <span class="badge badge-lime">DOCTOR / ADMIN ACCESS</span>
+                <span class="feature-icon-box" style="width:42px;height:42px;margin:0;border-radius:12px;">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>
+                  </svg>
+                </span>
+              </div>
+              <h3 style="margin:6px 0 8px; font-size:1.3rem;">Provider Command Center</h3>
+              <p style="color:var(--color-text-secondary); font-size:0.9rem; line-height:1.6;">
+                Hospital administrators manage services and teams; doctors sign in to view their assigned appointments.
+              </p>
+              <ul class="portal-mini-list">
+                <li>Real-time slot quarantine &amp; offer cascade</li>
+                <li>GST-ready financial ledger &amp; automation rules</li>
+              </ul>
+            </div>
+            <div class="portal-card-actions">
+              <a href="business-login.html" class="btn btn-primary btn-sm">Doctor / Admin Access →</a>
+            </div>
+          </article>
+
+          <article class="card portal-card">
+            <div>
+              <div class="portal-card-head">
+                <span class="badge badge-neutral">CUSTOMER PORTAL</span>
+                <span class="feature-icon-box" style="width:42px;height:42px;margin:0;border-radius:12px;">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                    <circle cx="12" cy="7" r="4" />
+                  </svg>
+                </span>
+              </div>
+              <h3 style="margin:6px 0 8px; font-size:1.3rem;">Find Your Next Appointment</h3>
+              <p style="color:var(--color-text-secondary); font-size:0.9rem; line-height:1.6;">
+                Explore providers, join waitlists, and claim newly available appointment times.
+              </p>
+              <ul class="portal-mini-list">
+                <li>Discover clinics, salons, and services</li>
+                <li>Get priority access to cancelled slots</li>
+              </ul>
+            </div>
+            <div class="portal-card-actions">
+              <a href="login.html" class="btn btn-primary btn-sm">Patient Access →</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>SecondServe · Automated Slot Recovery SaaS</strong>
+        <span style="display:block;font-size:0.78rem;color:var(--color-text-muted);margin-top:2px;">Built for High-Velocity Service Businesses</span>
+      </div>
+      <div class="footer-links">
+        <a href="#portals">Explore Role Portals</a>
+        <a href="business-login.html">Provider Sign In</a>
+        <a href="register.html">Create Account</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/config.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/landing.js"></script>
+  <script>
+    const slider = document.getElementById('calcSlider');
+    const countEl = document.getElementById('calcCancelCount');
+    const revEl = document.getElementById('calcRevenueOutput');
+    if (slider) {
+      const updateCalc = () => {
+        const weekly = Number(slider.value);
+        countEl.textContent = weekly;
+        const monthly = Math.round(weekly * 4 * 1800 * 0.9);
+        revEl.textContent = '₹' + monthly.toLocaleString('en-IN');
+      };
+      slider.addEventListener('input', updateCalc);
+      updateCalc();
+    }
+  </script>
+</body>
+</html>

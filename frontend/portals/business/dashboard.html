@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Business Command Center — SecondServe</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../css/variables.css" />
+  <link rel="stylesheet" href="../../css/reset.css" />
+  <link rel="stylesheet" href="../../css/components.css" />
+  <link rel="stylesheet" href="../../css/dashboard.css" />
+</head>
+<body data-page="business-dashboard">
+  <div class="app-shell">
+    <!-- Left Navigation Rail -->
+    <aside class="sidebar">
+      <div>
+        <a href="../../index.html" class="brand-logo">
+          <span class="brand-mark">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+              <path d="M3 3v5h5" />
+              <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+              <path d="M16 16h5v5" />
+            </svg>
+          </span>
+          <span>SecondServe</span>
+        </a>
+
+        <nav class="sidebar-nav" aria-label="Business operations">
+          <span class="sidebar-label">Business Operations</span>
+          <a href="dashboard.html" class="nav-item is-active" aria-current="page">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+            <span>Provider Operations</span>
+          </a>
+          <a href="hospital-dashboard.html" class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/><path d="M9 9v.01M9 12v.01M9 15v.01M9 18v.01"/></svg>
+            <span>Hospital Dashboard</span>
+          </a>
+          <a href="team.html" class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <span>Doctors &amp; Staff</span>
+          </a>
+          <a href="schedule.html" class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            <span>Slots &amp; Recovery Trigger</span>
+          </a>
+          <a href="services.html" class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+            <span>Service Catalog</span>
+          </a>
+          <a href="waitlist.html" class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <span>Waiting List &amp; Offers</span>
+          </a>
+          <a href="notifications.html" class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span>Patient Notifications</span>
+          </a>
+          
+          
+          
+          <a href="profile.html" class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <span>Business Profile</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="user-chip">
+          <div class="user-avatar" id="sidebarAvatar">DR</div>
+          <div class="user-meta">
+            <strong id="sidebarUserName">Dr. Arvind Rao</strong>
+            <span id="sidebarBizName">Dr. Rao Dental Studio</span>
+          </div>
+        </div>
+        <button type="button" class="btn-logout" id="logoutBtn">Sign Out</button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-workspace">
+      <div class="page-header">
+        <div>
+          <h1 id="welcomeBizTitle">Welcome back</h1>
+          <p>Real-time cancellation recovery telemetry and appointment slot utilization.</p>
+        </div>
+        <div style="display:flex;align-items:center;flex-wrap:wrap;gap:10px;">
+          
+          <span id="verifyBadge"></span>
+          <a href="schedule.html" class="btn btn-primary btn-sm">+ Manage Slots</a>
+        </div>
+      </div>
+
+      <!-- KPI Cards -->
+      <section class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">TOTAL SCHEDULED SLOTS</div>
+          <div class="kpi-value" id="kpiTotalSlots">0</div>
+          <div class="kpi-sub">Active &amp; historical slots</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-label">CANCELLED APPOINTMENTS</div>
+          <div class="kpi-value" id="kpiCancelledSlots">0</div>
+          <div class="kpi-sub">Routed to matching engine</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-label">RECOVERED SLOTS</div>
+          <div class="kpi-value" id="kpiRecoveredSlots">0</div>
+          <div class="kpi-sub">Refilled via waitlist offers</div>
+        </div>
+
+        <div class="kpi-card kpi-card-highlight">
+          <div class="kpi-label">SLOT RECOVERY RATE</div>
+          <div class="kpi-value" id="kpiRecoveryRate">0%</div>
+          <div class="kpi-sub">Cancelled slots rebooked</div>
+        </div>
+      </section>
+
+      <!-- Live SaaS ROI & Chair Utilization Strip -->
+      <section class="panel-card saas-roi-strip">
+        <div>
+          <div style="font-family:var(--font-mono);font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#FF9EB8;">
+            SAAS VALUE TELEMETRY · LIVE ROI TRACKER
+          </div>
+          <h3 id="dashRoiHeadline" style="margin:6px 0 4px;color:#FFFFFF;font-size:1.22rem;">
+            ₹14,220 Revenue Rescued • 225 Chair-Minutes Saved
+          </h3>
+          <p id="dashRoiSub" style="margin:0;font-size:0.84rem;color:#F0D3DE;">
+            Active Plan: STARTER • Dispatch: Sequential Cascade • Rescue Discount: 0%
+          </p>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;">
+          
+          
+        </div>
+      </section>
+
+      <section class="panel-card operations-panel" aria-labelledby="operationsHeading">
+        <div class="panel-header">
+          <div>
+            <h2 id="operationsHeading">Operations command center</h2>
+            <p class="operations-description">Time-sensitive recovery tasks and upcoming availability</p>
+          </div>
+          <span class="badge badge-lime" id="operationsQueueCount">0 ACTIONS</span>
+        </div>
+        <div class="operations-summary" id="operationsSummary"></div>
+        <div class="operations-queue" id="operationsQueue" aria-live="polite"></div>
+      </section>
+
+      <!-- Recent Activity Table -->
+      <section class="panel-card">
+        <div class="panel-header">
+          <h2>Recent Slot &amp; Recovery Activity</h2>
+          <a href="schedule.html" class="btn btn-outline btn-sm">Open Full Schedule</a>
+        </div>
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Date &amp; Time</th>
+                <th>Service</th>
+                <th>Assigned Customer</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="recentActivityBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../../js/config.js"></script>
+  <script src="../../js/ui.js"></script>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/auth.js"></script>
+  <script src="../../js/business-dashboard.js"></script>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+  <script>
+    (function () {
+      const plan = localStorage.getItem('secondserve_business_plan') || 'STARTER';
+      const rules = JSON.parse(localStorage.getItem('secondserve_automation_rules') || '{}');
+      const liveReceipts = JSON.parse(localStorage.getItem('secondserve_recovered_receipts') || '[]');
+
+      const badge = document.getElementById('dashboardPlanBadge');
+      if (badge) {
+        badge.textContent = plan === 'STARTER' ? 'PLAN: STARTER (FREE)' : `PLAN: ${plan} ★`;
+      }
+
+      const baseRescued = 14220;
+      const extraRescued = liveReceipts.reduce((sum, r) => sum + (Number(r.base) || 0), 0);
+      const totalRescued = baseRescued + extraRescued;
+      const totalMins = (5 + liveReceipts.length) * 45;
+
+      const headline = document.getElementById('dashRoiHeadline');
+      if (headline) {
+        headline.textContent = `₹${totalRescued.toLocaleString('en-IN')} Revenue Rescued • ${totalMins} Chair-Minutes Saved`;
+      }
+
+      const sub = document.getElementById('dashRoiSub');
+      if (sub) {
+        const mode = rules.dispatchMode === 'FLASH_BLAST' ? 'Flash-Blast (Top 3)' : 'Sequential Cascade';
+        const disc = rules.discount || 0;
+        sub.textContent = `Active Plan: ${plan} • Dispatch: ${mode} • Rescue Discount: ${disc}%`;
+      }
+    })();
+  </script>
+</body>
+</html>

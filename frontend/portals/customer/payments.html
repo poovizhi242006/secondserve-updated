@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Payments &amp; Refunds — SecondServe</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../css/variables.css" />
+  <link rel="stylesheet" href="../../css/reset.css" />
+  <link rel="stylesheet" href="../../css/components.css" />
+  <link rel="stylesheet" href="../../css/dashboard.css" />
+</head>
+<body data-page="customer-payments">
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div>
+        <a href="../../index.html" class="brand-logo">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+              <path d="M3 3v5h5" />
+              <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+              <path d="M16 16h5v5" />
+            </svg>
+          </span>
+          <span>SecondServe</span>
+        </a>
+        <nav class="sidebar-nav" aria-label="Customer navigation">
+          <span class="sidebar-label">Customer Portal</span>
+          <a href="dashboard.html" class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            <span>My Hub</span>
+          </a>
+          <a href="explore.html" class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <span>Explore Providers</span>
+          </a>
+          <a href="bookings.html" class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            <span>Bookings &amp; Waitlists</span>
+          </a>
+          <a href="feedback.html" class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3z"/></svg>
+            <span>Patient Feedback</span>
+          </a>
+          <a href="payments.html" class="nav-item is-active" aria-current="page">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+            <span>Payments &amp; Refunds</span>
+          </a>
+          <a href="profile.html" class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span>Profile &amp; Alerts</span>
+          </a>
+        </nav>
+      </div>
+      <div class="sidebar-footer">
+        <div class="user-chip">
+          <div class="user-avatar" id="sidebarAvatar">CU</div>
+          <div class="user-meta">
+            <strong id="sidebarUserName">Customer</strong>
+            <span>Customer account</span>
+          </div>
+        </div>
+        <button type="button" class="btn-logout" id="logoutBtn">Sign Out</button>
+      </div>
+    </aside>
+
+    <main class="main-workspace payments-main">
+      <section class="payments-hero">
+        <div>
+          <span class="badge badge-navy">PATIENT BILLING · RAZORPAY CHECKOUT</span>
+          <h1>Payments, made clear.</h1>
+          <p>Review your treatment, enter your contact details, and pay securely with Razorpay. Download a verified receipt after payment.</p>
+        </div>
+        <div class="hero-total">
+          <span>Payment due</span>
+          <strong id="totalDueAmount">₹0</strong>
+          <small id="dueAppointmentCount">No appointments waiting for payment</small>
+        </div>
+      </section>
+
+      <section class="payment-kpis" aria-label="Payment summary">
+        <article class="payment-kpi"><span>Reported paid</span><strong id="totalPaidAmount">₹0</strong><small>Customer-confirmed, not bank-verified</small></article>
+        <article class="payment-kpi"><span>Refund requested</span><strong id="totalRefundAmount">₹0</strong><small>Awaiting clinic processing</small></article>
+        <article class="payment-kpi"><span>Appointments</span><strong id="totalBookingCount">0</strong><small>Payments and refunds stay linked to bookings</small></article>
+      </section>
+
+      <div class="payment-layout">
+        <section class="panel-card">
+          <div class="panel-header">
+            <div><h2>Appointment transactions</h2><p>Pay upcoming appointments or review a cancelled booking's refund.</p></div>
+          </div>
+          <div class="filter-row" role="group" aria-label="Filter transactions">
+            <button type="button" class="filter-button" data-payment-filter="ALL" aria-pressed="true">All</button>
+            <button type="button" class="filter-button" data-payment-filter="DUE" aria-pressed="false">Payment due</button>
+            <button type="button" class="filter-button" data-payment-filter="PAID" aria-pressed="false">Paid</button>
+            <button type="button" class="filter-button" data-payment-filter="REFUND" aria-pressed="false">Refunds</button>
+          </div>
+          <div id="paymentTransactions" class="payment-list" aria-live="polite"></div>
+        </section>
+
+        <aside class="payment-info">
+          <h2>Your payment, step by step</h2>
+          <div class="payment-step"><span class="payment-step-number">1</span><div><strong>Choose an appointment</strong><p>Each charge is matched to its clinic, service, and booking.</p></div></div>
+          <div class="payment-step"><span class="payment-step-number">2</span><div><strong>Enter patient details</strong><p>Your name, email, and phone are saved with this appointment.</p></div></div>
+          <div class="payment-step"><span class="payment-step-number">3</span><div><strong>Pay securely with Razorpay</strong><p>Payment is verified by the server before the appointment is marked paid.</p></div></div>
+          <div class="payment-step"><span class="payment-step-number">4</span><div><strong>Download your receipt</strong><p>Your treatment, appointment time, amount, and payment reference are included.</p></div></div>
+          <div class="refund-note"><strong>Cancelled appointment?</strong><br />A refund request is recorded here. The clinic must still approve and process the refund.</div>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <div id="patientPaymentModal" class="payment-modal-backdrop" aria-hidden="true">
+    <section class="payment-modal" role="dialog" aria-modal="true" aria-labelledby="patientPaymentTitle">
+      <span class="badge badge-neutral">SECURE RAZORPAY CHECKOUT</span>
+      <h2 id="patientPaymentTitle">Patient details &amp; treatment</h2>
+      <p>Check your appointment details and enter your contact information before continuing to secure payment.</p>
+      <div class="payment-modal-summary">
+        <div><span>Clinic</span><strong id="payClinicName">—</strong></div>
+        <div><span>Service</span><strong id="payServiceName">—</strong></div>
+        <div><span>Appointment</span><strong id="payAppointmentTime">—</strong></div>
+        <div><strong>Amount</strong><strong id="payAppointmentAmount">₹0</strong></div>
+      </div>
+      <form id="checkoutPatientForm">
+        <div class="checkout-fields">
+          <div class="form-group">
+            <label for="checkoutPatientName">Patient name</label>
+            <input id="checkoutPatientName" class="form-control" type="text" maxlength="120" autocomplete="name" required />
+          </div>
+          <div class="form-group">
+            <label for="checkoutPatientPhone">Phone number</label>
+            <input id="checkoutPatientPhone" class="form-control" type="tel" maxlength="20" autocomplete="tel" required />
+          </div>
+          <div class="form-group">
+            <label for="checkoutPatientEmail">Email address</label>
+            <input id="checkoutPatientEmail" class="form-control" type="email" maxlength="254" autocomplete="email" required />
+          </div>
+        </div>
+        <p id="checkoutMessage" class="checkout-message" role="status" aria-live="polite"></p>
+        <p class="checkout-trust-note">Your payment is processed by Razorpay. SecondServe stores your appointment contact details and verified transaction reference.</p>
+        <div class="payment-modal-actions">
+          <button type="button" id="closePaymentModal" class="btn btn-outline">Cancel</button>
+          <button type="submit" id="startRazorpayCheckout" class="btn btn-primary">Continue to secure payment</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+  <script src="../../js/config.js"></script>
+  <script src="../../js/ui.js"></script>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/auth.js"></script>
+  <script src="../../js/customer-payments.js"></script>
+</body>
+</html>

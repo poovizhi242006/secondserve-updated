@@ -1,0 +1,60 @@
+.business-tool-hero {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 25px 28px;
+  margin-bottom: 22px;
+  border: 1px solid rgba(240, 117, 152, .28);
+  border-radius: 20px;
+  color: #FFFFFF;
+  background:
+    radial-gradient(circle at 92% 10%, rgba(240, 117, 152, .28), transparent 40%),
+    linear-gradient(120deg, #21111B, #51243B);
+  box-shadow: 0 14px 34px rgba(30, 17, 24, .12);
+}
+
+.business-tool-hero h1 {
+  margin: 6px 0 5px;
+  color: #FFFFFF;
+  font: 800 clamp(1.45rem, 3vw, 2rem) var(--font-display);
+  letter-spacing: -.04em;
+}
+
+.business-tool-hero p { margin: 0; color: #F7D4E0; font-size: .84rem; line-height: 1.55; }
+.business-tool-eyebrow { color: #FF9EB8; font: 700 .63rem var(--font-mono); letter-spacing: .11em; }
+.business-tool-kpis { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px; margin-bottom: 20px; }
+.business-tool-kpi { padding: 17px 19px; border: 1px solid var(--color-border); border-radius: 16px; background: rgba(255,255,255,.9); box-shadow: 0 8px 22px rgba(30,17,24,.045); }
+.business-tool-kpi span { display: block; color: var(--color-text-muted); font: 700 .62rem var(--font-mono); letter-spacing: .07em; }
+.business-tool-kpi strong { display: block; margin: 7px 0 2px; color: var(--color-navy); font: 800 1.55rem var(--font-display); }
+.business-tool-kpi small { color: var(--color-text-secondary); font-size: .72rem; }
+.business-tool-form-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; }
+.business-tool-form-grid .form-group { margin: 0; }
+.business-tool-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+.business-empty { padding: 26px 18px; text-align: center; color: var(--color-text-secondary); font-size: .84rem; }
+.business-empty strong { display: block; margin-bottom: 5px; color: var(--color-navy); font-size: .94rem; }
+.availability-days { display: grid; gap: 9px; margin-top: 16px; }
+.availability-day { display: grid; grid-template-columns: 90px 24px minmax(100px,1fr) minmax(100px,1fr); align-items: center; gap: 12px; padding: 11px 13px; border: 1px solid var(--color-border); border-radius: 12px; background: #FFFFFF; }
+.availability-day label { margin: 0; color: var(--color-text-secondary); font-size: .8rem; font-weight: 600; }
+.availability-day input[type="checkbox"] { width: 17px; height: 17px; accent-color: #B8335A; }
+.availability-day input[type="time"] { min-width: 0; padding: 8px; border: 1px solid var(--color-border); border-radius: 9px; color: var(--color-text-primary); font: 500 .78rem var(--font-sans); }
+.availability-day input:disabled { opacity: .5; }
+.feedback-list, .support-ticket-list { display: grid; gap: 12px; }
+.feedback-card, .support-ticket-card { padding: 18px; border: 1px solid var(--color-border); border-radius: 16px; background: #FFFFFF; }
+.feedback-card-header, .support-ticket-header { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+.feedback-stars { color: #B8335A; letter-spacing: .08em; }
+.feedback-reply-form { display: flex; gap: 10px; margin-top: 14px; }
+.feedback-reply-form input { flex: 1; min-width: 0; }
+.appointment-action-cell { display: grid; justify-items: start; gap: 8px; min-width: 180px; }
+.appointment-action-cell .badge { white-space: normal; line-height: 1.35; }
+.appointment-no-reschedule { color: var(--color-text-muted); font-size: .76rem; }
+.support-form { display: grid; gap: 14px; }
+.support-form .form-group { margin: 0; }
+.support-form textarea { min-height: 120px; resize: vertical; }
+.support-note { padding: 12px 14px; border: 1px solid #F3D59E; border-radius: 12px; background: #FFF9ED; color: #76541C; font-size: .78rem; line-height: 1.5; }
+@media(max-width:720px) {
+  .business-tool-kpis, .business-tool-form-grid { grid-template-columns: 1fr; }
+  .business-tool-hero { align-items: flex-start; flex-direction: column; padding: 21px; }
+  .availability-day { grid-template-columns: 1fr 24px 1fr 1fr; gap: 7px; padding: 9px; }
+  .feedback-reply-form { align-items: stretch; flex-direction: column; }
+}

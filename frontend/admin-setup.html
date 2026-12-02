@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>One-Time Admin Setup — SecondServe</title>
+  <link rel="stylesheet" href="css/variables.css" />
+  <link rel="stylesheet" href="css/reset.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/auth.css" />
+</head>
+<body>
+  <div class="auth-page">
+    <aside class="auth-visual-pane">
+      <a href="index.html" class="brand-logo">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          </svg>
+        </span>
+        <span>SecondServe</span>
+      </a>
+      <div class="auth-hero-copy">
+        <span class="badge badge-lime">ONE-TIME PLATFORM SETUP</span>
+        <h1>One keyholder. One command center.</h1>
+        <p>Create the platform's single administrator account. Public customer and business registration cannot create admin access.</p>
+      </div>
+      <div class="auth-metric-card">
+        <div class="auth-metric-kicker">ADMIN IDENTITY</div>
+        <div class="auth-metric-copy">Your email is the sole admin sign-in ID. Use a unique password with at least 12 characters.</div>
+      </div>
+    </aside>
+
+    <main class="auth-form-pane">
+      <a href="index.html" class="brand-logo auth-mobile-brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          </svg>
+        </span>
+        <span>SecondServe</span>
+      </a>
+
+      <section class="auth-card">
+        <div class="auth-card-header">
+          <span class="auth-card-eyebrow">INITIALIZATION</span>
+          <h2>Create the administrator account</h2>
+          <p>This setup is available only until the first admin account is created.</p>
+        </div>
+        <div id="adminSetupStatus" role="status" aria-live="polite" style="display:none;padding:12px 14px;margin-bottom:16px;border-radius:12px;background:#FFE4EC;color:#8F2243;font-size:.84rem;font-weight:600;"></div>
+        <form id="adminSetupForm">
+          <div class="form-group">
+            <label for="adminFullName">Administrator name</label>
+            <input id="adminFullName" class="form-control" type="text" autocomplete="name" required />
+          </div>
+          <div class="form-group">
+            <label for="adminEmail">Admin sign-in ID (email)</label>
+            <input id="adminEmail" class="form-control" type="email" autocomplete="email" readonly required />
+          </div>
+          <div class="form-group">
+            <label for="adminPassword">Password</label>
+            <input id="adminPassword" class="form-control" type="password" minlength="12" autocomplete="new-password" required />
+          </div>
+          <div class="form-group">
+            <label for="adminPasswordConfirm">Confirm password</label>
+            <input id="adminPasswordConfirm" class="form-control" type="password" minlength="12" autocomplete="new-password" required />
+          </div>
+          <button type="submit" id="adminSetupSubmit" class="btn btn-primary auth-submit">Create Admin Account</button>
+        </form>
+        <div class="auth-footer-link"><a href="admin-login.html">Return to admin sign in</a></div>
+        <p style="margin-top:16px;color:var(--color-text-muted);font-size:.75rem;line-height:1.55;">Security note: the standalone frontend demo stores its account state in browser storage. Use a server-backed identity provider and authorization before deploying publicly.</p>
+      </section>
+    </main>
+  </div>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/admin-setup.js"></script>
+</body>
+</html>

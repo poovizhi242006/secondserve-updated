@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Patient Feedback — SecondServe</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../css/variables.css" />
+  <link rel="stylesheet" href="../../css/reset.css" />
+  <link rel="stylesheet" href="../../css/components.css" />
+  <link rel="stylesheet" href="../../css/dashboard.css" />
+  <link rel="stylesheet" href="../../css/business-tools.css" />
+</head>
+<body data-page="business-feedback">
+  <div class="app-shell">
+    <aside class="sidebar"><div><a href="../../index.html" class="brand-logo"><span class="brand-mark" aria-hidden="true">SS</span><span>SecondServe</span></a><nav class="sidebar-nav" aria-label="Hospital workspace"></nav></div><div class="sidebar-footer"><div class="user-chip"><div class="user-avatar" id="sidebarAvatar">HA</div><div class="user-meta"><strong id="sidebarUserName">Hospital Admin</strong><span id="sidebarBizName">Hospital workspace</span></div></div><button type="button" class="btn-logout" id="logoutBtn">Sign Out</button></div></aside>
+    <main class="main-workspace">
+      <section class="business-tool-hero"><div><span class="business-tool-eyebrow">PATIENT EXPERIENCE · REVIEWS</span><h1>Patient Feedback</h1><p>Read feedback submitted after completed appointments and respond directly from your hospital workspace.</p></div></section>
+      <section class="business-tool-kpis" aria-label="Feedback summary">
+        <article class="business-tool-kpi"><span>REVIEWS RECEIVED</span><strong id="businessFeedbackCount">0</strong><small>Completed appointment feedback</small></article>
+        <article class="business-tool-kpi"><span>AVERAGE RATING</span><strong id="businessFeedbackAverage">—</strong><small>Out of 5 stars</small></article>
+        <article class="business-tool-kpi"><span>REPLIES SENT</span><strong id="businessFeedbackReplies">0</strong><small>Responses to patients</small></article>
+      </section>
+      <section class="panel-card"><div class="panel-header"><div><h2>Recent patient feedback</h2><p>Keep replies professional and avoid sharing private medical information.</p></div></div><div id="businessFeedbackList" class="feedback-list"></div></section>
+    </main>
+  </div>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="../../js/config.js"></script><script src="../../js/ui.js"></script><script src="../../js/api.js"></script><script src="../../js/auth.js"></script><script src="../../js/business-dashboard.js"></script>
+</body>
+</html>

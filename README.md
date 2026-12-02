@@ -1,0 +1,52 @@
+# SecondServe — Unused Service Booking Recovery Platform
+
+SecondServe recovers last-minute cancelled appointment slots automatically by matching released openings against a ranked customer waiting list and dispatching time-limited offers with transactional double-booking prevention.
+
+## Three-Tier Architecture
+1. **Presentation Layer (`frontend/`)**: Modular HTML5, CSS3 design system, and ES6+ JavaScript across Landing, Business, Customer, and Admin portals with Chart.js analytics.
+2. **Application Layer (`backend/`)**: Java 17 target, Spring Boot 3, Spring Security (JWT), REST APIs, and the `AutomaticMatchingEngineService`.
+3. **Database Layer**: Persistent file-based H2 for local development, with MySQL available as an optional deployment database.
+
+## Quick Frontend Demo (No Backend Required)
+1. Open `frontend/index.html` with VS Code **Live Server** to go directly to `frontend/landing.html`, the SecondServe slot-recovery landing page with the interactive **Live Slot Recovery Simulator**. The previous hospital-network home screen is retained at `frontend/hospital-network.html` for future use.
+2. Create business accounts at `frontend/register.html?role=BUSINESS` and customer accounts at `frontend/register.html?role=CUSTOMER`. Sign in through `frontend/business-login.html` or `frontend/login.html` respectively. Hospital accounts use the Spring backend for doctor invitations, subscriptions, and appointment access.
+3. Use `frontend/admin-login.html` for admin access. On first run, follow its one-time setup link to create the single administrator account; public registration cannot create another admin.
+
+The standalone customer and non-doctor demo features still store platform data in browser storage. Those flows are not a production security boundary. Doctor invitations, subscription seat limits, doctor authentication, and doctor appointment responses are enforced by the Spring backend.
+
+### Secure doctor access
+The Doctor Access link opens `frontend/doctor-access.html`. Hospitals authenticate through the backend, invite a doctor from Doctors & Staff, and share the generated one-time activation link directly; invitation email delivery is not configured. Doctors activate their account and sign in through the same page. The API scopes each appointment query to the authenticated doctor's hospital and assigned doctor ID.
+
+The backend runs locally without installing MySQL: it uses a persistent H2 database at `backend/data/secondserve.mv.db` by default. Keep this file to preserve backend users, invitations, subscriptions, and appointments between restarts. To use MySQL instead, set `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, and `SPRING_DATASOURCE_PASSWORD` in the backend process environment.
+
+To start the local backend, run `mvn spring-boot:run` from the `backend/` directory. Serve the `frontend/` directory with VS Code Live Server and open `doctor-access.html`; the other portals remain available from the same frontend server.
+
+For production, set a private `JWT_SECRET` of at least 32 bytes, `SECOND_SERVE_ADMIN_EMAIL` (matching `APP_CONFIG.ADMIN_EMAIL`), and `SECOND_SERVE_ADMIN_PASSWORD` in the backend process environment. Use the same admin password as the platform admin account. Never commit these values. The configured admin is provisioned at backend startup; demo backend accounts are disabled unless `SECOND_SERVE_SEED_DEMO_DATA=true`.
+
+The browser's one-time admin setup does not create the secure backend admin. For local H2 development, set `SECOND_SERVE_ADMIN_EMAIL` and `SECOND_SERVE_ADMIN_PASSWORD` to the same admin credentials before starting the backend. In PowerShell, enter the password privately when prompted:
+
+```powershell
+$env:SECOND_SERVE_ADMIN_EMAIL = "anandhi3@gmail.com"
+$securePassword = Read-Host "Enter the existing admin password" -AsSecureString
+$env:SECOND_SERVE_ADMIN_PASSWORD = (New-Object System.Net.NetworkCredential("", $securePassword)).Password
+mvn spring-boot:run
+```
+
+On the first hospital sign-in, an existing local hospital account is provisioned in the backend using its verified credentials. Existing browser-only doctor entries can be moved into secure invitations from Doctors & Staff; the active hospital subscription and seat limit are checked server-side. Existing appointments are imported by the hospital portal and linked to an activated doctor only when the assignment matches that doctor's backend account. Existing records assigned to an unactivated or unmatched doctor remain unassigned until the hospital reassigns them.
+
+The admin Hospital Subscriptions page also syncs existing active or revoked plan assignments to the backend. Each hospital must sign in once first so its secure account exists; assignments that exceed the plan's doctor-seat limit are reported and must be resolved before they can sync. Appointment changes are currently synchronized when the hospital portal opens and while it is open and receives shared-state updates; customer booking actions are not yet direct writes to the secure appointment API.
+
+### Portal data sync
+Business, customer, and admin pages share the same application state. Updates refresh open pages in the same browser through browser storage events and are published to Firestore for other browsers when Firebase is configured and its security rules permit access. All portal pages need to be served from the same origin for browser-local syncing; cross-device syncing requires a reachable Firestore database.
+
+### Secure appointment payments
+The customer checkout uses Razorpay Orders and verifies captured payments on the backend. Configure Razorpay test credentials and Firebase Admin access in the backend process environment; never put the Razorpay secret in frontend code or commit service-account credentials:
+
+```powershell
+$env:RAZORPAY_KEY_ID = "rzp_test_..."
+$env:RAZORPAY_KEY_SECRET = "..."
+$env:FIREBASE_PROJECT_ID = "your-firebase-project-id"
+$env:GOOGLE_APPLICATION_CREDENTIALS = "C:\secure\firebase-service-account.json"
+```
+
+The Firebase service account must be allowed to read and update `secondserve_state/live_db`. Start the backend at the URL configured by `frontend/js/config.js`, then sign in to the customer portal with Firebase authentication. Payment orders use appointment fees from that shared Firestore state, and a receipt is available only after Razorpay reports the payment as captured and the backend verifies it.

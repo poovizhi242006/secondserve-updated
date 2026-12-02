@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Revenue &amp; Recovery Reports — SecondServe</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../css/variables.css" />
+  <link rel="stylesheet" href="../../css/reset.css" />
+  <link rel="stylesheet" href="../../css/components.css" />
+  <link rel="stylesheet" href="../../css/dashboard.css" />
+  <style>
+    .roi-banner {
+      background:
+        radial-gradient(circle at 92% 15%, rgba(240, 117, 152, 0.28), transparent 44%),
+        linear-gradient(125deg, #21111B 0%, #442033 100%);
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 214, 226, 0.2);
+      border-radius: 22px;
+      padding: 26px 28px;
+      margin-bottom: 24px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 24px;
+      align-items: center;
+      box-shadow: 0 18px 42px rgba(30, 17, 24, 0.18);
+    }
+    .roi-bar-track {
+      width: 100%;
+      height: 11px;
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+    .roi-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #F07598, #D7F6A8);
+      border-radius: 999px;
+      transition: width 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .gate-overlay {
+      background: linear-gradient(120deg, #FFF5F8, #FFFFFF);
+      border: 1px dashed rgba(184, 51, 90, 0.38);
+      border-radius: 18px;
+      padding: 18px 22px;
+      margin-bottom: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      box-shadow: var(--shadow-xs);
+    }
+  </style>
+</head>
+<body data-page="business-revenue">
+  <div class="app-shell">
+    <!-- Left Navigation Rail -->
+    <aside class="sidebar">
+      <div>
+        <a href="../../index.html" class="brand-logo">
+          <span class="brand-mark">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+              <path d="M3 3v5h5" />
+              <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+              <path d="M16 16h5v5" />
+            </svg>
+          </span>
+          <span>SecondServe</span>
+        </a>
+
+        <nav class="sidebar-nav" aria-label="Business operations">
+          <span class="sidebar-label">Business Operations</span>
+          <a href="dashboard.html" class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+            <span>Overview &amp; Analytics</span>
+          </a>
+          <a href="schedule.html" class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            <span>Slots &amp; Recovery Trigger</span>
+          </a>
+          <a href="services.html" class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+            <span>Service Catalog</span>
+          </a>
+          <a href="waitlist.html" class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <span>Waiting List &amp; Offers</span>
+          </a>
+          <a href="notifications.html" class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span>Patient Notifications</span>
+          </a>
+          
+          
+          
+          <a href="profile.html" class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <span>Business Profile</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="user-chip">
+          <div class="user-avatar" id="sidebarAvatar">DR</div>
+          <div class="user-meta">
+            <strong id="sidebarUserName">Dr. Arvind Rao</strong>
+            <span id="sidebarBizName">Dr. Rao Dental Studio</span>
+          </div>
+        </div>
+        <button type="button" class="btn-logout" id="logoutBtn">Sign Out</button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-workspace">
+      <div class="page-header">
+        <div>
+          <h1>Financial Recovery &amp; GST Ledger</h1>
+          <p>Recovered slot revenue, leaked cancellation losses, and Indian healthcare GST breakdown.</p>
+        </div>
+        <div style="display:flex;align-items:center;flex-wrap:wrap;gap:12px;">
+          <span id="revPlanBadge" class="badge badge-lime">PLAN: STARTER</span>
+          <button type="button" id="exportCsvBtn" class="btn btn-primary btn-sm">⬇ Export CSV Report</button>
+        </div>
+      </div>
+
+      <!-- Starter Upgrade Prompt (Auto-hides on Pro/Enterprise) -->
+      <div id="starterGateNote" class="gate-overlay" style="display:none;">
+        <div>
+          <strong style="color:#9E2448;">Starter Plan Preview Mode</strong>
+          <div style="font-size:0.86rem;color:var(--color-text-secondary);margin-top:2px;">
+            Upgrade to <strong>Growth Pro</strong> (free demo) to unlock 1-click CSV audit exports and unlimited historical recovery ledgers.
+          </div>
+        </div>
+        
+      </div>
+
+      <!-- Subscription ROI Multiplier Banner -->
+      <section class="roi-banner">
+        <div>
+          <div style="font-family:var(--font-mono);font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#FF9EB8;">
+            SUBSCRIPTION ROI MULTIPLIER
+          </div>
+          <h2 id="roiMultiplierValue" style="margin:8px 0 4px;font-size:1.85rem;color:#FFFFFF;">12.0x ROI</h2>
+          <p id="roiSubText" style="margin:0;font-size:0.85rem;color:#F0D3DE;">
+            ₹18,000 rescued vs. ₹1,499 monthly plan cost
+          </p>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;font-size:0.84rem;">
+            <span>Recovery Efficiency vs. Leakage</span>
+            <strong id="roiEfficiencyPct" style="color:#D7F6A8;font-family:var(--font-mono);">85.7% Rescued</strong>
+          </div>
+          <div class="roi-bar-track">
+            <div id="roiBarFill" class="roi-bar-fill" style="width:85%;"></div>
+          </div>
+          <div style="font-size:0.76rem;color:#DFC4CF;margin-top:8px;">
+            SAC 999312 Clinical Services: 0% GST • Cosmetic Services: 18% GST
+          </div>
+        </div>
+      </section>
+
+      <!-- Financial KPI Cards -->
+      <section class="kpi-grid">
+        <div class="kpi-card kpi-card-highlight">
+          <div class="kpi-label">REVENUE RESCUED (RECOVERED)</div>
+          <div class="kpi-value" id="kpiRescuedInr">₹18,000</div>
+          <div class="kpi-sub">From refilled waitlist slots</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-label">REVENUE LEAKAGE (UNFILLED)</div>
+          <div class="kpi-value" id="kpiLeakedInr" style="color:#B8335A;">₹3,000</div>
+          <div class="kpi-sub">Expired / unrecovered cancellations</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-label">NET COLLECTION RATE</div>
+          <div class="kpi-value" id="kpiCollectionRate">85.7%</div>
+          <div class="kpi-sub">Benchmark target: &gt; 85%</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-label">CHAIR-MINUTES SAVED</div>
+          <div class="kpi-value" id="kpiMinutesSaved">405 min</div>
+          <div class="kpi-sub">Idle doctor time prevented</div>
+        </div>
+      </section>
+
+      <!-- Recovered Slot Transactions Table -->
+      <section class="panel-card">
+        <div class="panel-header">
+          <h2>Recovered Slot Financial Ledger</h2>
+          <span class="badge badge-coral">GST-COMPLIANT BREAKDOWN</span>
+        </div>
+        <div class="table-responsive">
+          <table class="data-table" id="ledgerTable">
+            <thead>
+              <tr>
+                <th>Receipt ID</th>
+                <th>Date</th>
+                <th>Service</th>
+                <th>Patient</th>
+                <th>Base Fee</th>
+                <th>GST (SAC 9993)</th>
+                <th>Net Collected</th>
+                <th>Settlement</th>
+              </tr>
+            </thead>
+            <tbody id="revenueLedgerBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Firebase Compat SDKs + Config -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+  <script src="../../js/config.js"></script>
+  <script src="../../js/ui.js"></script>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/auth.js"></script>
+
+  <script>
+    const sampleLedger = [
+      { id: 'RCV-2026-104', date: '2026-11-24', service: 'Root Canal Follow-up', patient: 'Varusha', base: 3500, gstRate: 0, mode: 'PAID ONLINE (UPI)' },
+      { id: 'RCV-2026-103', date: '2026-11-23', service: 'Laser Whitening Session', patient: 'Karthik Nair', base: 4000, gstRate: 18, mode: 'PAID ONLINE (CARD)' },
+      { id: 'RCV-2026-102', date: '2026-11-22', service: 'Dental Scaling & Polish', patient: 'Meera Krishnan', base: 1500, gstRate: 0, mode: 'PAY AT CLINIC' },
+      { id: 'RCV-2026-101', date: '2026-11-20', service: 'Orthodontic Consultation', patient: 'Rohan Verma', base: 2000, gstRate: 0, mode: 'PAID ONLINE (UPI)' },
+      { id: 'RCV-2026-100', date: '2026-11-18', service: 'Composite Filling', patient: 'Priya Menon', base: 2500, gstRate: 0, mode: 'PAID ONLINE (UPI)' }
+    ];
+
+    function renderLedger() {
+      const plan = localStorage.getItem('secondserve_business_plan') || 'STARTER';
+      const isPaid = plan === 'PRO' || plan === 'ENTERPRISE';
+      const planCost = plan === 'ENTERPRISE' ? 3999 : (plan === 'PRO' ? 1499 : 0);
+
+      document.getElementById('revPlanBadge').textContent =
+        plan === 'STARTER' ? 'PLAN: STARTER (FREE)' : `PLAN: ${plan} ★`;
+
+      if (!isPaid) {
+        document.getElementById('starterGateNote').style.display = 'flex';
+      }
+
+      // Merge any live customer checkout receipts saved in localStorage
+      const liveReceipts = JSON.parse(localStorage.getItem('secondserve_recovered_receipts') || '[]');
+      const allRows = [...liveReceipts, ...sampleLedger];
+
+      let rescuedTotal = 0;
+      const tbody = document.getElementById('revenueLedgerBody');
+      tbody.innerHTML = '';
+
+      allRows.forEach(item => {
+        const gstAmt = Math.round(item.base * (item.gstRate / 100));
+        const net = item.base + gstAmt;
+        rescuedTotal += net;
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="mono-num" style="font-size:0.82rem;">${item.id}</td>
+          <td class="mono-num">${item.date}</td>
+          <td><strong>${item.service}</strong></td>
+          <td>${item.patient}</td>
+          <td class="mono-num">₹${item.base.toLocaleString('en-IN')}</td>
+          <td>${item.gstRate === 0 ? '0% (Exempt)' : `18% (₹${gstAmt})`}</td>
+          <td class="mono-num"><strong>₹${net.toLocaleString('en-IN')}</strong></td>
+          <td><span class="badge ${item.mode.includes('ONLINE') ? 'badge-lime' : 'badge-coral'}">${item.mode}</span></td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      const leakedTotal = 3000;
+      const collectionPct = ((rescuedTotal / (rescuedTotal + leakedTotal)) * 100).toFixed(1);
+      const minutesSaved = allRows.length * 45;
+
+      document.getElementById('kpiRescuedInr').textContent = `₹${rescuedTotal.toLocaleString('en-IN')}`;
+      document.getElementById('kpiLeakedInr').textContent = `₹${leakedTotal.toLocaleString('en-IN')}`;
+      document.getElementById('kpiCollectionRate').textContent = `${collectionPct}%`;
+      document.getElementById('kpiMinutesSaved').textContent = `${minutesSaved} min`;
+      document.getElementById('roiEfficiencyPct').textContent = `${collectionPct}% Rescued`;
+      document.getElementById('roiBarFill').style.width = `${collectionPct}%`;
+
+      if (planCost === 0) {
+        document.getElementById('roiMultiplierValue').textContent = '∞ ROI (Free Tier)';
+        document.getElementById('roiSubText').textContent =
+          `₹${rescuedTotal.toLocaleString('en-IN')} rescued at ₹0 subscription cost`;
+      } else {
+        const multiple = (rescuedTotal / planCost).toFixed(1);
+        document.getElementById('roiMultiplierValue').textContent = `${multiple}x ROI`;
+        document.getElementById('roiSubText').textContent =
+          `₹${rescuedTotal.toLocaleString('en-IN')} rescued vs. ₹${planCost.toLocaleString('en-IN')} monthly plan`;
+      }
+
+      document.getElementById('exportCsvBtn').onclick = () => {
+        if (!isPaid) {
+          alert('CSV Audit Export is a Growth Pro feature. Activate Growth Pro (Free Demo) on the Subscription & Plans page!');
+          window.location.href = 'subscription.html';
+          return;
+        }
+        const headers = ['Receipt ID', 'Date', 'Service', 'Patient', 'Base Fee (INR)', 'GST %', 'Net Collected (INR)', 'Settlement'];
+        const csvLines = [headers.join(',')];
+        allRows.forEach(r => {
+          const net = r.base + Math.round(r.base * (r.gstRate / 100));
+          csvLines.push([r.id, r.date, `"${r.service}"`, `"${r.patient}"`, r.base, r.gstRate, net, `"${r.mode}"`].join(','));
+        });
+        const blob = new Blob([csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = `SecondServe_Recovery_Report_${new Date().toISOString().slice(0, 10)}.csv`;
+        link.click();
+      };
+    }
+
+    document.addEventListener('DOMContentLoaded', renderLedger);
+  </script>
+</body>
+</html>

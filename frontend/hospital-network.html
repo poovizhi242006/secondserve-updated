@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="SecondServe connects hospitals, care teams, and patients through one coordinated care network." />
+  <title>SecondServe — A Connected Hospital Network</title>
+  <link rel="stylesheet" href="css/variables.css" />
+  <link rel="stylesheet" href="css/reset.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/hospital-home.css" />
+</head>
+<body>
+  <div class="hospital-home-ambient hospital-home-ambient-one" aria-hidden="true"></div>
+  <div class="hospital-home-ambient hospital-home-ambient-two" aria-hidden="true"></div>
+
+  <header class="hospital-home-header">
+    <a href="landing.html" class="brand-logo" aria-label="SecondServe home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+          <path d="M3 3v5h5" />
+          <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+          <path d="M16 16h5v5" />
+        </svg>
+      </span>
+      <span>SecondServe</span>
+    </a>
+    <span class="hospital-home-header-label"><span aria-hidden="true"></span> CONNECTED CARE NETWORK</span>
+    <a href="landing.html" class="hospital-home-next">Explore the platform <span aria-hidden="true">→</span></a>
+  </header>
+
+  <main>
+    <section class="hospital-home-hero" aria-labelledby="hospitalHomeTitle">
+      <div class="hospital-home-copy">
+        <span class="hospital-home-eyebrow"><span aria-hidden="true"></span> A MULTI-HOSPITAL CARE NETWORK</span>
+        <h1 id="hospitalHomeTitle">One Network.<br /><span>Every Hospital.</span><br />Better Care Access.</h1>
+        <p>Bring hospitals, care teams, and patients into one coordinated digital network—while every hospital keeps its own identity and workspace.</p>
+
+        <div class="hospital-home-actions">
+          <a href="business-login.html" class="btn btn-primary btn-lg">Hospital Admin Sign In <span aria-hidden="true">→</span></a>
+          <a href="#network-journey" class="btn btn-outline btn-lg">See how it connects</a>
+        </div>
+
+        <div class="hospital-home-role-links" aria-label="Other SecondServe portals">
+          <a href="doctor-access.html">Doctor access <span aria-hidden="true">↗</span></a>
+          <span aria-hidden="true">·</span>
+          <a href="login.html">Patient access <span aria-hidden="true">↗</span></a>
+        </div>
+
+        <div class="hospital-home-promise">
+          <span class="hospital-home-promise-icon" aria-hidden="true">+</span>
+          <span><strong>One connected experience</strong><small>Built for many hospitals, not just one dashboard.</small></span>
+        </div>
+      </div>
+
+      <div class="hospital-home-visual">
+        <div class="hospital-home-visual-heading">
+          <span>THE SECOND SERVE NETWORK</span>
+          <span class="hospital-home-visual-status"><i aria-hidden="true"></i> CONNECTED CARE</span>
+        </div>
+
+        <div class="hospital-network-stage" data-network-scene aria-label="Interactive illustration of hospitals connected through SecondServe">
+          <div class="hospital-network-halo hospital-network-halo-one" aria-hidden="true"></div>
+          <div class="hospital-network-halo hospital-network-halo-two" aria-hidden="true"></div>
+
+          <div class="hospital-network-canvas">
+            <svg class="hospital-network-lines" viewBox="0 0 640 500" preserveAspectRatio="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="networkLineGradient" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#D94872" stop-opacity=".16" />
+                  <stop offset=".5" stop-color="#B8335A" stop-opacity=".76" />
+                  <stop offset="1" stop-color="#D94872" stop-opacity=".16" />
+                </linearGradient>
+              </defs>
+              <path d="M320 232 C320 187 320 141 320 86" />
+              <path d="M320 232 C377 211 435 176 522 146" />
+              <path d="M320 232 C381 251 442 287 518 341" />
+              <path d="M320 232 C272 258 211 300 122 345" />
+              <path d="M320 232 C257 211 199 177 118 146" />
+              <circle cx="320" cy="232" r="5" />
+              <circle cx="320" cy="86" r="3" />
+              <circle cx="522" cy="146" r="3" />
+              <circle cx="518" cy="341" r="3" />
+              <circle cx="122" cy="345" r="3" />
+              <circle cx="118" cy="146" r="3" />
+            </svg>
+
+            <div class="hospital-network-core" aria-label="SecondServe shared care hub">
+              <span class="hospital-network-core-mark" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                  <path d="M12 5v14M5 12h14" />
+                  <circle cx="12" cy="12" r="10" />
+                </svg>
+              </span>
+              <strong>SecondServe</strong>
+              <small>SHARED CARE HUB</small>
+            </div>
+
+            <button type="button" class="hospital-network-node hospital-network-node-north is-selected" data-network-node data-network-title="CityCare Hospital" data-network-description="A hospital workspace connected to the wider SecondServe care network." aria-pressed="true">
+              <span class="hospital-network-node-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V6l7-3v18M19 21V10l-7-4"/><path d="M9 8v1m0 3v1m0 3v1m7-3v1m0 3v1"/></svg>
+              </span>
+              <span class="hospital-network-node-copy"><strong>CityCare Hospital</strong><small>HOSPITAL NODE 01</small></span>
+              <i aria-hidden="true"></i>
+            </button>
+
+            <button type="button" class="hospital-network-node hospital-network-node-east" data-network-node data-network-title="Northstar Medical" data-network-description="Independent hospital teams can coordinate through their own connected workspace." aria-pressed="false">
+              <span class="hospital-network-node-icon is-blue" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V6l7-3v18M19 21V10l-7-4"/><path d="M9 8v1m0 3v1m0 3v1m7-3v1m0 3v1"/></svg>
+              </span>
+              <span class="hospital-network-node-copy"><strong>Northstar Medical</strong><small>HOSPITAL NODE 02</small></span>
+              <i aria-hidden="true"></i>
+            </button>
+
+            <button type="button" class="hospital-network-node hospital-network-node-southeast" data-network-node data-network-title="Lakeside Health" data-network-description="Appointments and availability can be easier to discover across participating providers." aria-pressed="false">
+              <span class="hospital-network-node-icon is-gold" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V6l7-3v18M19 21V10l-7-4"/><path d="M9 8v1m0 3v1m0 3v1m7-3v1m0 3v1"/></svg>
+              </span>
+              <span class="hospital-network-node-copy"><strong>Lakeside Health</strong><small>HOSPITAL NODE 03</small></span>
+              <i aria-hidden="true"></i>
+            </button>
+
+            <button type="button" class="hospital-network-node hospital-network-node-southwest" data-network-node data-network-title="Riverside Clinic" data-network-description="Patients can explore care options across the connected provider network." aria-pressed="false">
+              <span class="hospital-network-node-icon is-green" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V6l7-3v18M19 21V10l-7-4"/><path d="M9 8v1m0 3v1m0 3v1m7-3v1m0 3v1"/></svg>
+              </span>
+              <span class="hospital-network-node-copy"><strong>Riverside Clinic</strong><small>HOSPITAL NODE 04</small></span>
+              <i aria-hidden="true"></i>
+            </button>
+
+            <button type="button" class="hospital-network-node hospital-network-node-west" data-network-node data-network-title="Harborview Hospital" data-network-description="Each organization remains distinct while taking part in a connected patient experience." aria-pressed="false">
+              <span class="hospital-network-node-icon is-purple" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V6l7-3v18M19 21V10l-7-4"/><path d="M9 8v1m0 3v1m0 3v1m7-3v1m0 3v1"/></svg>
+              </span>
+              <span class="hospital-network-node-copy"><strong>Harborview Hospital</strong><small>HOSPITAL NODE 05</small></span>
+              <i aria-hidden="true"></i>
+            </button>
+
+            <aside class="hospital-network-detail" aria-live="polite">
+              <span class="hospital-network-detail-mark" aria-hidden="true">↗</span>
+              <span><small>SELECT A NETWORK NODE</small><strong data-network-detail-title>CityCare Hospital</strong><span data-network-detail-description>A hospital workspace connected to the wider SecondServe care network.</span></span>
+            </aside>
+          </div>
+
+          <p class="hospital-network-note">Illustrative network preview · sample hospital names · no live hospital data</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="hospital-home-journey" id="network-journey" aria-labelledby="networkJourneyTitle">
+      <div class="hospital-home-journey-heading">
+        <span class="hospital-home-eyebrow">ONE CONNECTED CARE JOURNEY</span>
+        <h2 id="networkJourneyTitle">Different hospitals.<br /><span>One connected experience.</span></h2>
+        <p>Give every participating hospital its own workspace while making the wider care network easier to navigate.</p>
+      </div>
+
+      <div class="hospital-home-journey-steps">
+        <article class="hospital-home-journey-card">
+          <span class="hospital-home-journey-number">01</span>
+          <span class="hospital-home-journey-icon" aria-hidden="true">+</span>
+          <h3>Hospitals connect</h3>
+          <p>Each hospital manages its own profile, services, staff, and subscription access.</p>
+          <span class="hospital-home-journey-line" aria-hidden="true"></span>
+        </article>
+        <article class="hospital-home-journey-card">
+          <span class="hospital-home-journey-number">02</span>
+          <span class="hospital-home-journey-icon is-blue" aria-hidden="true">⌘</span>
+          <h3>Care teams coordinate</h3>
+          <p>Authorized teams manage schedules, patient requests, and recovered appointment slots.</p>
+          <span class="hospital-home-journey-line" aria-hidden="true"></span>
+        </article>
+        <article class="hospital-home-journey-card">
+          <span class="hospital-home-journey-number">03</span>
+          <span class="hospital-home-journey-icon is-green" aria-hidden="true">↗</span>
+          <h3>Patients find care</h3>
+          <p>Patients can explore connected providers and respond to appointment opportunities.</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="hospital-home-footer">
+    <a href="landing.html" class="brand-logo" aria-label="SecondServe home">
+      <span class="brand-mark" aria-hidden="true">+</span><span>SecondServe</span>
+    </a>
+    <span>One network for hospitals, care teams, and patients.</span>
+    <a href="landing.html">Explore the platform <span aria-hidden="true">→</span></a>
+  </footer>
+
+  <script src="js/hospital-home.js"></script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+.doctor-workspace {
+  max-width: 1440px;
+  margin: 0 auto;
+}
+
+.doctor-page-header {
+  align-items: flex-end;
+}
+
+.doctor-page-header h1 {
+  margin-top: 6px;
+}
+
+.doctor-eyebrow {
+  color: var(--color-coral);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+
+.doctor-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.doctor-appointments-panel {
+  margin-bottom: 14px;
+}
+
+.doctor-appointments-panel .data-table td {
+  vertical-align: middle;
+}
+
+.doctor-security-note {
+  color: var(--color-text-secondary);
+  font-size: 0.78rem;
+  margin: 0 0 18px;
+}
+
+.doctor-dashboard-error {
+  padding: 14px 16px;
+  border: 1px solid rgba(184, 51, 90, 0.22);
+  border-radius: 12px;
+  color: #8b2444;
+  background: #fff3f6;
+}
+
+@media (max-width: 760px) {
+  .doctor-kpi-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .doctor-page-header {
+    align-items: flex-start;
+  }
+}

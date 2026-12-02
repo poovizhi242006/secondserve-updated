@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Revenue &amp; Reports — SecondServe Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../css/variables.css" />
+  <link rel="stylesheet" href="../../css/reset.css" />
+  <link rel="stylesheet" href="../../css/components.css" />
+  <link rel="stylesheet" href="../../css/dashboard.css" />
+  <link rel="stylesheet" href="../../css/admin.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body data-page="admin-revenue-reports">
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div>
+        <a href="../../index.html" class="brand-logo"><span class="brand-mark" aria-hidden="true">SS</span><span>SecondServe</span></a>
+        <nav class="sidebar-nav" aria-label="Platform administration">
+          <span class="sidebar-label">Platform Admin</span>
+          <a href="dashboard.html" class="nav-item"><span>Platform Telemetry</span></a>
+          <a href="businesses.html" class="nav-item"><span>Business Verification</span></a>
+          <a href="subscriptions.html" class="nav-item"><span>Hospital Subscriptions</span></a>
+          <a href="recovery-rules.html" class="nav-item"><span>Recovery Rules Studio</span></a>
+          <a href="revenue-reports.html" class="nav-item is-active" aria-current="page"><span>Revenue &amp; Reports</span></a>
+          <a href="users.html" class="nav-item"><span>Customer Directory</span></a>
+          <a href="reports.html" class="nav-item"><span>Audit &amp; Disputes</span></a>
+        </nav>
+      </div>
+      <div class="sidebar-footer">
+        <div class="user-chip"><div class="user-avatar">AD</div><div class="user-meta"><strong id="adminUserName">Administrator</strong><span>Platform administration</span></div></div>
+        <button type="button" class="btn-logout" id="logoutBtn">Sign Out</button>
+      </div>
+    </aside>
+
+    <main class="main-workspace">
+      <div class="page-header admin-page-heading">
+        <div>
+          <span class="admin-eyebrow">SECONDSERVE · FINANCE PULSE</span>
+          <h1>Revenue &amp; Reports</h1>
+          <p>Review reported hospital subscription payments, record platform operating costs, and track the monthly net result.</p>
+        </div>
+        <span class="admin-live-pill"><span></span> PLATFORM LEDGER</span>
+      </div>
+
+      <section class="admin-finance-section" aria-labelledby="profitLossTitle">
+        <div class="admin-section-heading">
+          <div>
+            <span class="admin-eyebrow">SUBSCRIPTION LEDGER</span>
+            <h2 id="profitLossTitle">Profit &amp; loss observatory</h2>
+            <p>Platform subscription receipts minus operating costs recorded here.</p>
+          </div>
+          <label class="admin-range-label" for="adminFinancialRange">PERIOD
+            <select id="adminFinancialRange">
+              <option value="3">Last 3 months</option>
+              <option value="6" selected>Last 6 months</option>
+              <option value="12">Last 12 months</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="admin-finance-grid">
+          <div class="finance-chart-card">
+            <div class="finance-metrics">
+              <div><span id="financeIncomeLabel">REPORTED INCOME</span><strong id="financeIncome">₹0</strong></div>
+              <div><span id="financeCostsLabel">RECORDED COSTS</span><strong id="financeCosts">₹0</strong></div>
+              <div class="finance-net"><span>NET RESULT</span><strong id="financeNet">₹0</strong><small id="financeNetLabel">Break-even</small></div>
+            </div>
+            <p id="financePreviewNotice" class="finance-preview-notice" hidden>Illustrative sample data only — not actual platform revenue or costs.</p>
+            <div class="finance-chart-heading">
+              <div><strong>Monthly cashflow</strong><span>Income, operating costs and net result</span></div>
+              <span class="finance-chart-unit">INR · MONTHLY</span>
+            </div>
+            <div class="finance-chart-wrap"><canvas id="platformProfitLossChart" aria-label="Monthly subscription income, costs and net result"></canvas></div>
+            <p id="financeDisclaimer" class="finance-disclaimer">Only customer-confirmed subscription records are counted as income; payment verification and tax accounting are not provided by this demo.</p>
+          </div>
+
+          <aside class="cost-desk">
+            <span class="admin-eyebrow">COST CONTROL</span>
+            <h3>Record an operating cost</h3>
+            <p>Log a platform expense to include it in the net result.</p>
+            <form id="adminExpenseForm">
+              <label for="expenseDescription">Expense description</label>
+              <input id="expenseDescription" type="text" maxlength="80" placeholder="Hosting, support, tools…" required />
+              <div class="expense-input-row">
+                <div><label for="expenseAmount">Amount (₹)</label><input id="expenseAmount" type="number" min="1" step="0.01" required /></div>
+                <div><label for="expenseDate">Date</label><input id="expenseDate" type="date" required /></div>
+              </div>
+              <button type="submit" class="btn btn-lime">Add expense</button>
+            </form>
+            <div class="cost-desk-divider"></div>
+            <div class="cost-desk-list-heading"><strong>Latest expenses</strong><span id="expenseRecordCount">0</span></div>
+            <div id="adminExpenseList" class="expense-list"></div>
+          </aside>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="../../js/config.js"></script>
+  <script src="../../js/ui.js"></script>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/auth.js"></script>
+  <script src="../../js/admin-dashboard.js"></script>
+</body>
+</html>

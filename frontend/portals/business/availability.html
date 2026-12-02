@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Doctor Availability — SecondServe</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../css/variables.css" />
+  <link rel="stylesheet" href="../../css/reset.css" />
+  <link rel="stylesheet" href="../../css/components.css" />
+  <link rel="stylesheet" href="../../css/dashboard.css" />
+  <link rel="stylesheet" href="../../css/business-tools.css" />
+</head>
+<body data-page="business-availability">
+  <div class="app-shell">
+    <aside class="sidebar"><div><a href="../../index.html" class="brand-logo"><span class="brand-mark" aria-hidden="true">SS</span><span>SecondServe</span></a><nav class="sidebar-nav" aria-label="Hospital workspace"></nav></div><div class="sidebar-footer"><div class="user-chip"><div class="user-avatar" id="sidebarAvatar">HA</div><div class="user-meta"><strong id="sidebarUserName">Hospital Admin</strong><span id="sidebarBizName">Hospital workspace</span></div></div><button type="button" class="btn-logout" id="logoutBtn">Sign Out</button></div></aside>
+    <main class="main-workspace">
+      <section class="business-tool-hero"><div><span class="business-tool-eyebrow">TEAM PLANNING · WORK HOURS</span><h1>Doctor Availability</h1><p>Set regular working hours and block leave dates so your team can plan appointment slots with confidence.</p></div></section>
+      <section class="panel-card">
+        <div class="panel-header"><div><h2>Weekly working hours</h2><p>Choose a doctor or manage the hospital-wide default schedule.</p></div></div>
+        <form id="doctorAvailabilityForm">
+          <div class="form-group"><label for="availabilityDoctor">Doctor or schedule</label><select id="availabilityDoctor" class="form-control"></select></div>
+          <div id="doctorAvailabilityDays" class="availability-days"></div>
+          <div class="business-tool-actions"><button type="submit" class="btn btn-primary">Save availability</button></div>
+        </form>
+      </section>
+      <section class="panel-card" style="margin-top:20px;">
+        <div class="panel-header"><div><h2>Planned leave &amp; blocked dates</h2><p>Prevent new slot planning on a doctor’s leave day.</p></div></div>
+        <form id="availabilityLeaveForm" class="business-tool-form-grid">
+          <div class="form-group"><label for="availabilityLeaveDate">Date</label><input id="availabilityLeaveDate" class="form-control" type="date" required /></div>
+          <div class="form-group"><label for="availabilityLeaveNote">Note (optional)</label><input id="availabilityLeaveNote" class="form-control" type="text" maxlength="80" placeholder="Annual leave, conference…" /></div>
+          <div class="business-tool-actions"><button type="submit" class="btn btn-outline">Add blocked date</button></div>
+        </form>
+        <div id="availabilityBlockedDates" class="feedback-list" style="margin-top:16px;"></div>
+      </section>
+      <p class="support-note" style="margin-top:18px;">Availability settings are saved to this hospital’s workspace. Existing appointments are not changed automatically.</p>
+    </main>
+  </div>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="../../js/config.js"></script><script src="../../js/ui.js"></script><script src="../../js/api.js"></script><script src="../../js/auth.js"></script><script src="../../js/business-dashboard.js"></script>
+</body>
+</html>

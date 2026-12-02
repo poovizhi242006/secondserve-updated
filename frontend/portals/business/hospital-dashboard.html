@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hospital Dashboard — SecondServe</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../css/variables.css" />
+  <link rel="stylesheet" href="../../css/reset.css" />
+  <link rel="stylesheet" href="../../css/components.css" />
+  <link rel="stylesheet" href="../../css/dashboard.css" />
+</head>
+<body data-page="business-hospital-dashboard">
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div>
+        <a href="../../index.html" class="brand-logo">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+              <path d="M3 3v5h5" />
+              <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+              <path d="M16 16h5v5" />
+            </svg>
+          </span>
+          <span>SecondServe</span>
+        </a>
+        <nav class="sidebar-nav" aria-label="Hospital workspace">
+          <span class="sidebar-label">Hospital Workspace</span>
+          <a href="hospital-dashboard.html" class="nav-item is-active" aria-current="page">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/><path d="M9 9v.01M9 12v.01M9 15v.01M9 18v.01"/></svg>
+            <span>Hospital Overview</span>
+          </a>
+          <a href="team.html" class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <span>Doctors &amp; Staff</span>
+          </a>
+          <a href="dashboard.html" class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+            <span>Provider Operations</span>
+          </a>
+          <a href="schedule.html" class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            <span>Slots &amp; Schedule</span>
+          </a>
+          <a href="services.html" class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/></svg>
+            <span>Departments &amp; Services</span>
+          </a>
+          <a href="waitlist.html" class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg>
+            <span>Patient Responses</span>
+          </a>
+          
+          <a href="profile.html" class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <span>Hospital Profile</span>
+          </a>
+        </nav>
+      </div>
+      <div class="sidebar-footer">
+        <div class="user-chip">
+          <div class="user-avatar" id="sidebarAvatar">HA</div>
+          <div class="user-meta">
+            <strong id="sidebarUserName">Hospital Admin</strong>
+            <span id="sidebarBizName">Hospital workspace</span>
+          </div>
+        </div>
+        <button type="button" class="btn-logout" id="logoutBtn">Sign Out</button>
+      </div>
+    </aside>
+
+    <main class="main-workspace hospital-dashboard">
+      <div class="page-header">
+        <div>
+          <span class="hospital-dashboard-kicker">HOSPITAL ADMINISTRATION</span>
+          <h1 id="hospitalDashboardName">Hospital Overview</h1>
+          <p>Coordinate your care team, appointments, and patient slot responses in one workspace.</p>
+        </div>
+        <div class="hospital-dashboard-actions">
+          <span class="badge badge-coral">ADMIN WORKSPACE · PROTOTYPE</span>
+          <a href="team.html" class="btn btn-primary btn-sm">+ Invite a doctor</a>
+        </div>
+      </div>
+
+      <section class="hospital-dashboard-hero">
+        <div class="hospital-hero-copy">
+          <span class="hospital-hero-eyebrow">YOUR HOSPITAL AT A GLANCE</span>
+          <h2>One team. One coordinated schedule.</h2>
+          <p>Keep an eye on doctor onboarding, patient responses, and the subscription that powers your workspace.</p>
+        </div>
+        <div class="hospital-hero-plan">
+          <span>WORKSPACE PLAN</span>
+          <strong id="hospitalPlanName">STARTER</strong>
+          
+        </div>
+      </section>
+
+      <section class="hospital-kpi-grid" aria-label="Hospital workspace summary">
+        <article class="hospital-kpi hospital-kpi-team">
+          <span class="hospital-kpi-icon" aria-hidden="true">+</span>
+          <div><small>ACTIVE DOCTORS</small><strong id="hospitalActiveDoctors">0</strong><span>Care team members</span></div>
+        </article>
+        <article class="hospital-kpi">
+          <span class="hospital-kpi-icon" aria-hidden="true">✉</span>
+          <div><small>PENDING INVITATIONS</small><strong id="hospitalPendingInvites">0</strong><span>Awaiting doctor response</span></div>
+        </article>
+        <article class="hospital-kpi">
+          <span class="hospital-kpi-icon" aria-hidden="true">◷</span>
+          <div><small>WAITLIST REQUESTS</small><strong id="hospitalWaitlistCount">0</strong><span>Patients seeking earlier slots</span></div>
+        </article>
+        <article class="hospital-kpi hospital-kpi-highlight">
+          <span class="hospital-kpi-icon" aria-hidden="true">↗</span>
+          <div><small>OFFERS AWAITING RESPONSE</small><strong id="hospitalPendingOffers">0</strong><span>Patient decisions to follow up</span></div>
+        </article>
+      </section>
+
+      <section class="hospital-dashboard-columns">
+        <div class="panel-card hospital-setup-panel">
+          <div class="panel-header">
+            <div>
+              <h2>Set up your hospital</h2>
+              <p>Complete the essentials to get your team ready.</p>
+            </div>
+            <span class="badge badge-lime" id="hospitalSetupProgressBadge">0 OF 4 COMPLETE</span>
+          </div>
+          <div class="hospital-setup-progress">
+            <div class="hospital-setup-progress-track" id="hospitalSetupProgress" role="progressbar" aria-label="Hospital setup progress" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0">
+              <span></span>
+            </div>
+            <small id="hospitalSetupProgressText">0 of 4 steps complete</small>
+          </div>
+          <div class="hospital-setup-list">
+            <a href="profile.html" class="hospital-setup-row" data-hospital-setup="profile">
+              <span class="hospital-setup-step" data-step="01">01</span><span><strong>Organization profile</strong><small data-setup-pending="Hospital name, location, and verification details" data-setup-complete="Hospital details are ready">Hospital name, location, and verification details</small></span><span aria-hidden="true">→</span>
+            </a>
+            
+            <a href="team.html" class="hospital-setup-row" data-hospital-setup="team">
+              <span class="hospital-setup-step" data-step="03">03</span><span><strong>Invite your doctors</strong><small data-setup-pending="Build your care team with work email addresses" data-setup-complete="At least one doctor is active in the demo team">Build your care team with work email addresses</small></span><span aria-hidden="true">→</span>
+            </a>
+            <a href="services.html" class="hospital-setup-row" data-hospital-setup="services">
+              <span class="hospital-setup-step" data-step="04">04</span><span><strong>Add departments &amp; services</strong><small data-setup-pending="Organize appointment types for your patients" data-setup-complete="At least one service is available in the demo">Organize appointment types for your patients</small></span><span aria-hidden="true">→</span>
+            </a>
+          </div>
+        </div>
+
+        <section class="panel-card hospital-team-preview">
+          <div class="panel-header">
+            <div>
+              <h2>Your care team</h2>
+              <p>Doctors in this hospital workspace.</p>
+            </div>
+            <a href="team.html" class="btn btn-outline btn-sm">Manage team</a>
+          </div>
+          <div id="hospitalDashboardTeamList" class="hospital-dashboard-team-list" aria-live="polite"></div>
+          <div class="hospital-privacy-note">
+            <strong>Planned access rule</strong>
+            <span>Doctors see assigned patients; hospital admins manage the full workspace.</span>
+          </div>
+        </section>
+      </section>
+
+      <section class="panel-card hospital-response-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Patient slot responses</h2>
+            <p>See whether a patient accepted, declined, or is still considering an offer.</p>
+          </div>
+          <a href="waitlist.html" class="btn btn-outline btn-sm">View all responses</a>
+        </div>
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr><th>Patient</th><th>Department / Service</th><th>Offered slot</th><th>Patient response</th></tr>
+            </thead>
+            <tbody id="hospitalRecentResponses"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <p class="hospital-demo-disclaimer">Presentation prototype: hospital invitations and access rules are visual demos, not active account provisioning or patient-data security controls.</p>
+    </main>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="../../js/config.js"></script>
+  <script src="../../js/ui.js"></script>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/auth.js"></script>
+  <script src="../../js/business-dashboard.js"></script>
+</body>
+</html>

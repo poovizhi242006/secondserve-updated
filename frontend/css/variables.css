@@ -1,0 +1,68 @@
+:root {
+  /* Rose-Blush & Deep Plum Editorial Palette */
+  --color-canvas: #FBECEF;
+  --color-canvas-soft: #FDF5F7;
+  --color-canvas-deep: #F3C4CE;
+  --color-surface: rgba(255, 255, 255, 0.86);
+  --color-surface-solid: #FFFFFF;
+  --color-surface-elevated: rgba(255, 255, 255, 0.94);
+
+  /* Brand & Accent */
+  --color-navy: #1E1118;          /* Deep Plum-Charcoal for crisp contrast */
+  --color-navy-soft: #36202C;
+  --color-plum-deep: #150B11;
+  --color-lime: #E36488;          /* Vibrant Rose-Pink Highlight */
+  --color-lime-bright: #F07598;
+  --color-coral: #B8335A;         /* Deep Berry Accent */
+  --color-coral-soft: #FCE4EC;
+  --color-rose-tint: #FFF5F8;
+
+  /* Semantic Status Colors */
+  --color-success-bg: #ECFDF5;
+  --color-success-text: #047857;
+  --color-success-border: rgba(16, 185, 129, 0.28);
+  --color-warning-bg: #FFF7ED;
+  --color-warning-text: #9A3412;
+  --color-warning-border: rgba(234, 88, 12, 0.25);
+
+  /* Typography Colors */
+  --color-text: #1E1118;
+  --color-text-primary: #1E1118;
+  --color-text-secondary: #5C434E;
+  --color-text-muted: #876B77;
+
+  /* Borders & Glass Shadows */
+  --color-border: rgba(184, 51, 90, 0.15);
+  --color-border-strong: rgba(184, 51, 90, 0.28);
+  --color-border-glass: rgba(255, 255, 255, 0.85);
+  --shadow-xs: 0 2px 8px rgba(30, 17, 24, 0.04);
+  --shadow-sm: 0 10px 28px rgba(184, 51, 90, 0.09);
+  --shadow-md: 0 18px 42px rgba(30, 17, 24, 0.14);
+  --shadow-lg: 0 24px 60px rgba(30, 17, 24, 0.18);
+  --shadow-glow: 0 10px 28px rgba(217, 72, 114, 0.34);
+
+  /* Fonts & Type Scale */
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: 'Plus Jakarta Sans', 'Inter', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+  --text-xs: 0.78rem;
+  --text-sm: 0.88rem;
+  --text-base: 0.96rem;
+  --text-lg: 1.08rem;
+  --text-2xl: 1.85rem;
+
+  /* Radii & Layout */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 22px;
+  --radius-pill: 9999px;
+  --sidebar-width: 256px;
+  --topbar-height: 76px;
+
+  /* Motion */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --transition-fast: 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  --transition-base: 260ms cubic-bezier(0.16, 1, 0.3, 1);
+  --focus-ring: 0 0 0 3px rgba(227, 100, 136, 0.28);
+}

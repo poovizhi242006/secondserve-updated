@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Doctors &amp; Staff — SecondServe</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../css/variables.css" />
+  <link rel="stylesheet" href="../../css/reset.css" />
+  <link rel="stylesheet" href="../../css/components.css" />
+  <link rel="stylesheet" href="../../css/dashboard.css" />
+</head>
+<body data-page="business-team">
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div>
+        <a href="../../index.html" class="brand-logo">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+              <path d="M3 3v5h5" />
+              <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+              <path d="M16 16h5v5" />
+            </svg>
+          </span>
+          <span>SecondServe</span>
+        </a>
+        <nav class="sidebar-nav" aria-label="Hospital workspace">
+          <span class="sidebar-label">Hospital Workspace</span>
+          <a href="hospital-dashboard.html" class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+            <span>Hospital Dashboard</span>
+          </a>
+          <a href="team.html" class="nav-item is-active" aria-current="page">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <span>Doctors &amp; Staff</span>
+          </a>
+          <a href="dashboard.html" class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+            <span>Provider Operations</span>
+          </a>
+          <a href="schedule.html" class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            <span>Slots &amp; Schedule</span>
+          </a>
+          
+          <a href="profile.html" class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <span>Hospital Profile</span>
+          </a>
+        </nav>
+      </div>
+      <div class="sidebar-footer">
+        <div class="user-chip">
+          <div class="user-avatar" id="sidebarAvatar">HA</div>
+          <div class="user-meta">
+            <strong id="sidebarUserName">Hospital Admin</strong>
+            <span id="sidebarBizName">Hospital workspace</span>
+          </div>
+        </div>
+        <button type="button" class="btn-logout" id="logoutBtn">Sign Out</button>
+      </div>
+    </aside>
+
+    <main class="main-workspace">
+      <div class="page-header">
+        <div>
+          <h1>Doctors &amp; Staff</h1>
+          <p>Invite your care team to join the hospital workspace.</p>
+        </div>
+        <span class="badge badge-lime">SERVER-SECURED DOCTOR ACCESS</span>
+      </div>
+
+      <div class="team-prototype-notice" role="note">
+        <strong>Subscription-controlled access</strong>
+        <span>The server checks your active subscription and doctor-seat limit. An invitation becomes an account only after the doctor opens the secure activation link and creates a password. Links are not emailed automatically; share them directly with the invited doctor.</span>
+      </div>
+
+      <div class="hospital-team-layout">
+        <section class="panel-card">
+          <div class="panel-header">
+            <div>
+              <h2>Invite a doctor</h2>
+              <p>Create a secure, time-limited invitation for a doctor’s work email.</p>
+            </div>
+          </div>
+          <form id="hospitalInviteForm" class="hospital-invite-form">
+            <div class="form-group">
+              <label for="doctorInviteName">Doctor name</label>
+              <input id="doctorInviteName" name="doctorName" class="form-control" type="text" autocomplete="name" maxlength="100" required />
+            </div>
+            <div class="form-group">
+              <label for="doctorInviteEmail">Work email</label>
+              <input id="doctorInviteEmail" name="doctorEmail" class="form-control" type="email" autocomplete="email" maxlength="254" required />
+            </div>
+            <div class="form-group">
+              <label for="doctorInviteDepartment">Department or specialty</label>
+              <input id="doctorInviteDepartment" name="department" class="form-control" type="text" maxlength="100" placeholder="e.g. Cardiology" required />
+            </div>
+            <button type="submit" class="btn btn-primary">Create secure invitation</button>
+          </form>
+          <div id="hospitalInviteShare" class="hospital-invite-share" role="status" hidden></div>
+        </section>
+
+        <section class="panel-card hospital-access-card">
+          <div class="panel-header">
+            <div>
+              <h2>Server-enforced access</h2>
+              <p>Each doctor account is linked to one hospital membership.</p>
+            </div>
+          </div>
+          <div class="hospital-access-rule">
+            <span class="hospital-access-mark" aria-hidden="true">H</span>
+            <div><strong>Hospital admin</strong><p>Manages the hospital workspace and requests doctor access within the assigned plan.</p></div>
+          </div>
+          <div class="hospital-access-rule">
+            <span class="hospital-access-mark" aria-hidden="true">D</span>
+            <div><strong>Doctor</strong><p>The API returns only appointments assigned to that authenticated doctor.</p></div>
+          </div>
+          <p class="hospital-access-warning">Existing browser-only team entries can be moved into secure invitations. Doctors must activate those invitations before they can be assigned appointments.</p>
+        </section>
+      </div>
+
+      <section class="panel-card hospital-team-list-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Your care team</h2>
+            <p>Review active doctor accounts and pending secure invitations.</p>
+          </div>
+          <span class="badge badge-neutral" id="hospitalTeamCount">0 TEAM MEMBERS</span>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm hospital-migrate-legacy" id="hospitalMigrateLegacyTeam" hidden>Move legacy invitations to secure access</button>
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Doctor</th>
+                <th>Department</th>
+                <th>Account status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="hospitalTeamBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="../../js/config.js"></script>
+  <script src="../../js/ui.js"></script>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/auth.js"></script>
+  <script src="../../js/business-dashboard.js"></script>
+</body>
+</html>

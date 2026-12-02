@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Patient Feedback — SecondServe</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../css/variables.css" />
+  <link rel="stylesheet" href="../../css/reset.css" />
+  <link rel="stylesheet" href="../../css/components.css" />
+  <link rel="stylesheet" href="../../css/dashboard.css" />
+  <link rel="stylesheet" href="../../css/customer-feedback.css" />
+</head>
+<body data-page="customer-feedback">
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div>
+        <a href="../../index.html" class="brand-logo">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+          </span>
+          <span>SecondServe</span>
+        </a>
+        <nav class="sidebar-nav" aria-label="Customer navigation">
+          <span class="sidebar-label">Customer Portal</span>
+          <a href="dashboard.html" class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            <span>My Hub</span>
+          </a>
+          <a href="explore.html" class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <span>Explore Providers</span>
+          </a>
+          <a href="bookings.html" class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            <span>Bookings &amp; Waitlists</span>
+          </a>
+          <a href="feedback.html" class="nav-item is-active" aria-current="page">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3z"/></svg>
+            <span>Patient Feedback</span>
+          </a>
+          <a href="payments.html" class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+            <span>Payments &amp; Refunds</span>
+          </a>
+          <a href="profile.html" class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span>Profile &amp; Alerts</span>
+          </a>
+        </nav>
+      </div>
+      <div class="sidebar-footer">
+        <div class="user-chip">
+          <div class="user-avatar" id="sidebarAvatar">CU</div>
+          <div class="user-meta"><strong id="sidebarUserName">Customer</strong><span>Customer account</span></div>
+        </div>
+        <button type="button" class="btn-logout" id="logoutBtn">Sign Out</button>
+      </div>
+    </aside>
+
+    <main class="main-workspace">
+      <section class="customer-feedback-hero">
+        <span class="customer-feedback-eyebrow">YOUR EXPERIENCE · YOUR VOICE</span>
+        <h1>Patient Feedback</h1>
+        <p>Share feedback after a completed appointment and follow provider replies in one place.</p>
+      </section>
+
+      <section class="panel-card customer-feedback-section">
+        <div class="panel-header">
+          <div><h2>Appointments ready for feedback</h2><p>Feedback is available after your confirmed appointment has passed.</p></div>
+        </div>
+        <div id="customerFeedbackAppointments" class="customer-feedback-appointments"></div>
+      </section>
+
+      <section class="panel-card customer-feedback-section">
+        <div class="panel-header">
+          <div><h2>Your feedback history</h2><p>Reviews and provider replies are connected to the provider’s feedback panel.</p></div>
+        </div>
+        <div id="customerFeedbackHistory" class="customer-feedback-history"></div>
+      </section>
+    </main>
+  </div>
+
+  <div id="feedbackModal" class="feedback-modal-backdrop" aria-hidden="true">
+    <section class="feedback-modal" role="dialog" aria-modal="true" aria-labelledby="feedbackModalTitle">
+      <h2 id="feedbackModalTitle">Share appointment feedback</h2>
+      <p>Your review helps the provider improve the patient experience. Please do not include private medical information.</p>
+      <form id="patientFeedbackForm">
+        <input id="feedbackBookingId" type="hidden" />
+        <div class="form-group"><label for="feedbackRating">Rating</label><select id="feedbackRating" class="form-control" required><option value="">Choose a rating</option><option value="5">5 — Excellent</option><option value="4">4 — Good</option><option value="3">3 — Okay</option><option value="2">2 — Poor</option><option value="1">1 — Very poor</option></select></div>
+        <div class="form-group"><label for="feedbackComment">Comments</label><textarea id="feedbackComment" class="form-control" maxlength="1000" placeholder="How was your appointment experience?"></textarea></div>
+        <div class="feedback-modal-actions"><button type="button" class="btn btn-outline" id="cancelFeedbackBtn">Cancel</button><button type="submit" class="btn btn-primary">Save feedback</button></div>
+      </form>
+    </section>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="../../js/config.js"></script>
+  <script src="../../js/ui.js"></script>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/auth.js"></script>
+  <script src="../../js/customer-dashboard.js"></script>
+</body>
+</html>

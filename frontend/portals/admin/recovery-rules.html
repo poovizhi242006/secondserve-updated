@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Recovery Rules Studio — SecondServe Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../css/variables.css" />
+  <link rel="stylesheet" href="../../css/reset.css" />
+  <link rel="stylesheet" href="../../css/components.css" />
+  <link rel="stylesheet" href="../../css/dashboard.css" />
+  <link rel="stylesheet" href="../../css/admin.css" />
+  <style>
+    body[data-page="admin-recovery-rules"] {
+      background: radial-gradient(ellipse at 85% 0%, rgba(227,100,136,.17), transparent 34rem), var(--color-canvas);
+    }
+    .rules-hero { padding: 28px 32px; margin-bottom: 24px; border: 1px solid rgba(240,117,152,.32); border-radius: 22px; color: #fff; background: radial-gradient(circle at 90% 10%,rgba(240,117,152,.3),transparent 38%),linear-gradient(120deg,#21111B,#51243B); box-shadow: 0 18px 42px rgba(30,17,24,.15); }
+    .rules-hero .admin-eyebrow { color: #FF9EB8; }
+    .rules-hero h1 { margin: 7px 0 6px; color: #fff; font: 800 clamp(1.6rem,3vw,2.25rem) var(--font-display); letter-spacing: -.045em; }
+    .rules-hero p { max-width: 720px; margin: 0; color: #F7D4E0; font-size: .86rem; line-height: 1.6; }
+    .rule-overview-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px; }
+    .rule-overview-card { padding: 22px; border: 1px solid var(--color-border); border-radius: 20px; background: rgba(255,255,255,.92); box-shadow: 0 10px 28px rgba(30,17,24,.055); }
+    .rule-overview-icon { display: grid; width: 42px; height: 42px; place-items: center; margin-bottom: 16px; border-radius: 14px; background: #FFF0F4; color: #B8335A; font-size: 1.2rem; }
+    .rule-overview-card h2 { margin: 0 0 7px; font: 800 1.03rem var(--font-display); }
+    .rule-overview-card p { margin: 0; color: var(--color-text-secondary); font-size: .79rem; line-height: 1.6; }
+    .rule-overview-card .badge { margin-top: 16px; }
+    @media(max-width:760px) { .rule-overview-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body data-page="admin-recovery-rules">
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div>
+        <a href="../../index.html" class="brand-logo">
+          <span class="brand-mark" aria-hidden="true">SS</span><span>SecondServe</span>
+        </a>
+        <nav class="sidebar-nav" aria-label="Platform administration">
+          <span class="sidebar-label">Platform Admin</span>
+          <a href="dashboard.html" class="nav-item"><span>Platform Telemetry</span></a>
+          <a href="businesses.html" class="nav-item"><span>Business Verification</span></a>
+          <a href="subscriptions.html" class="nav-item"><span>Hospital Subscriptions</span></a>
+          <a href="recovery-rules.html" class="nav-item is-active" aria-current="page"><span>Recovery Rules Studio</span></a>
+          <a href="revenue-reports.html" class="nav-item"><span>Revenue &amp; Reports</span></a>
+          <a href="users.html" class="nav-item"><span>Customer Directory</span></a>
+          <a href="reports.html" class="nav-item"><span>Audit &amp; Disputes</span></a>
+        </nav>
+      </div>
+      <div class="sidebar-footer">
+        <div class="user-chip"><div class="user-avatar">AD</div><div class="user-meta"><strong id="adminUserName">Administrator</strong><span>Platform administration</span></div></div>
+        <button type="button" class="btn-logout" id="logoutBtn">Sign Out</button>
+      </div>
+    </aside>
+    <main class="main-workspace">
+      <section class="rules-hero">
+        <span class="admin-eyebrow">SECONDSERVE · RECOVERY OPERATIONS</span>
+        <h1>Recovery Rules Studio</h1>
+        <p>Review the recovery capabilities available across the platform and the subscription tiers that unlock them for hospitals.</p>
+      </section>
+      <section class="rule-overview-grid" aria-label="Recovery rule capabilities">
+        <article class="rule-overview-card">
+          <span class="rule-overview-icon" aria-hidden="true">↗</span>
+          <h2>Sequential slot recovery</h2>
+          <p>When an appointment is cancelled, the matching waitlist is notified one patient at a time with a claim window.</p>
+          <span class="badge badge-lime">STARTER INCLUDED</span>
+        </article>
+        <article class="rule-overview-card">
+          <span class="rule-overview-icon" aria-hidden="true">⚡</span>
+          <h2>Flash dispatch</h2>
+          <p>Send an eligible recovery offer to multiple top-matched patients at once to help refill time-sensitive slots faster.</p>
+          <span class="badge badge-coral">GROWTH PLAN</span>
+        </article>
+        <article class="rule-overview-card">
+          <span class="rule-overview-icon" aria-hidden="true">%</span>
+          <h2>Last-minute incentives</h2>
+          <p>Offer an optional discount on near-term cancelled appointments to improve the chance of recovering the slot.</p>
+          <span class="badge badge-coral">GROWTH PLAN</span>
+        </article>
+        <article class="rule-overview-card">
+          <span class="rule-overview-icon" aria-hidden="true">✚</span>
+          <h2>Urgent-case prioritization</h2>
+          <p>Allow hospitals to prioritize patients marked as urgent when matching an available appointment to the waitlist.</p>
+          <span class="badge badge-coral">GROWTH · ENTERPRISE</span>
+        </article>
+        <article class="rule-overview-card">
+          <span class="rule-overview-icon" aria-hidden="true">⌁</span>
+          <h2>Hospital-managed settings</h2>
+          <p>Subscription access determines which recovery options a hospital can configure for its own operations.</p>
+          <a href="subscriptions.html" class="btn btn-outline btn-sm" style="margin-top:16px;">Manage hospital plans</a>
+        </article>
+        <article class="rule-overview-card">
+          <span class="rule-overview-icon" aria-hidden="true">◎</span>
+          <h2>Operational oversight</h2>
+          <p>Review recovery performance and platform-level financial reporting from the admin command center.</p>
+          <a href="revenue-reports.html" class="btn btn-outline btn-sm" style="margin-top:16px;">Open revenue reports</a>
+        </article>
+      </section>
+    </main>
+  </div>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="../../js/config.js"></script>
+  <script src="../../js/ui.js"></script>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/auth.js"></script>
+  <script src="../../js/admin-dashboard.js"></script>
+</body>
+</html>

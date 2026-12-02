@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Doctor Access — SecondServe</title>
+  <link rel="stylesheet" href="css/variables.css" />
+  <link rel="stylesheet" href="css/reset.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/auth.css" />
+  <link rel="stylesheet" href="css/doctor-access.css" />
+</head>
+<body data-portal-role="DOCTOR">
+  <div class="auth-page auth-portal-business doctor-access-page">
+    <aside class="auth-visual-pane">
+      <a href="index.html" class="brand-logo">
+        <span class="brand-mark" aria-hidden="true">+</span>
+        <span>SecondServe</span>
+      </a>
+      <div class="auth-hero-copy">
+        <span class="badge badge-lime">DOCTOR PORTAL</span>
+        <h1>Your hospital appointments, in one focused workspace.</h1>
+        <p>Sign in with the account created from your hospital invitation to view appointments assigned to you.</p>
+      </div>
+      <div class="auth-metric-card">
+        <div class="auth-metric-kicker">PRIVATE WORKSPACE</div>
+        <div class="auth-metric-copy">Appointment access is checked by the SecondServe server against your active hospital membership.</div>
+      </div>
+    </aside>
+
+    <main class="auth-form-pane">
+      <a href="index.html" class="brand-logo auth-mobile-brand">
+        <span class="brand-mark" aria-hidden="true">+</span>
+        <span>SecondServe</span>
+      </a>
+      <section class="auth-card">
+        <div class="auth-card-header">
+          <span class="auth-card-eyebrow">SECURE DOCTOR ACCESS</span>
+          <h2 id="doctorAccessTitle">Doctor sign in</h2>
+          <p id="doctorAccessDescription">Use the email address invited by your hospital.</p>
+        </div>
+        <div id="doctorAccessMessage" class="auth-error-box" role="alert" hidden></div>
+
+        <form id="doctorLoginForm">
+          <div class="form-group">
+            <label for="doctorLoginEmail">Work email</label>
+            <input id="doctorLoginEmail" class="form-control" type="email" autocomplete="username" required />
+          </div>
+          <div class="form-group">
+            <label for="doctorLoginPassword">Password</label>
+            <input id="doctorLoginPassword" class="form-control" type="password" autocomplete="current-password" required />
+          </div>
+          <button type="submit" class="btn btn-primary auth-submit" id="doctorLoginSubmit">Sign in to Doctor Portal</button>
+        </form>
+
+        <form id="doctorActivationForm" hidden>
+          <div class="doctor-invite-confirmation">
+            <strong>Hospital invitation found</strong>
+            <span>Create a password to activate your doctor account. The invitation expires after seven days.</span>
+          </div>
+          <div class="form-group">
+            <label for="doctorActivationPassword">Create password</label>
+            <input id="doctorActivationPassword" class="form-control" type="password" minlength="8" maxlength="128" autocomplete="new-password" required />
+          </div>
+          <div class="form-group">
+            <label for="doctorActivationConfirmPassword">Confirm password</label>
+            <input id="doctorActivationConfirmPassword" class="form-control" type="password" minlength="8" maxlength="128" autocomplete="new-password" required />
+          </div>
+          <button type="submit" class="btn btn-primary auth-submit" id="doctorActivationSubmit">Activate doctor account</button>
+        </form>
+
+        <div class="auth-footer-link" id="doctorAccessSwitch">
+          <span id="doctorSwitchPrompt">Have a hospital invitation?</span>
+          <button type="button" class="doctor-access-switch" id="doctorSwitchButton" hidden>Activate account</button>
+        </div>
+        <div class="auth-portal-links"><a href="business-login.html">Hospital admin sign in</a></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/doctor-access.js"></script>
+</body>
+</html>

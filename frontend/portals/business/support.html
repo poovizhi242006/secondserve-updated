@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Help &amp; Support — SecondServe</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../css/variables.css" />
+  <link rel="stylesheet" href="../../css/reset.css" />
+  <link rel="stylesheet" href="../../css/components.css" />
+  <link rel="stylesheet" href="../../css/dashboard.css" />
+  <link rel="stylesheet" href="../../css/business-tools.css" />
+</head>
+<body data-page="business-support">
+  <div class="app-shell">
+    <aside class="sidebar"><div><a href="../../index.html" class="brand-logo"><span class="brand-mark" aria-hidden="true">SS</span><span>SecondServe</span></a><nav class="sidebar-nav" aria-label="Hospital workspace"></nav></div><div class="sidebar-footer"><div class="user-chip"><div class="user-avatar" id="sidebarAvatar">HA</div><div class="user-meta"><strong id="sidebarUserName">Hospital Admin</strong><span id="sidebarBizName">Hospital workspace</span></div></div><button type="button" class="btn-logout" id="logoutBtn">Sign Out</button></div></aside>
+    <main class="main-workspace">
+      <section class="business-tool-hero"><div><span class="business-tool-eyebrow">WE’RE HERE TO HELP</span><h1>Help &amp; Support</h1><p>Send a support request and keep track of the requests submitted by your hospital.</p></div></section>
+      <section class="hospital-team-layout">
+        <section class="panel-card">
+          <div class="panel-header"><div><h2>Submit a support request</h2><p>Include enough detail for the support team to understand the issue.</p></div></div>
+          <form id="businessSupportForm" class="support-form">
+            <div class="form-group"><label for="supportCategory">Topic</label><select id="supportCategory" class="form-control" required><option value="ACCOUNT">Account &amp; access</option><option value="SUBSCRIPTION">Subscription</option><option value="SCHEDULING">Appointments &amp; scheduling</option><option value="TECHNICAL">Technical issue</option><option value="OTHER">Other</option></select></div>
+            <div class="form-group"><label for="supportSubject">Subject</label><input id="supportSubject" class="form-control" type="text" maxlength="100" required /></div>
+            <div class="form-group"><label for="supportMessage">How can we help?</label><textarea id="supportMessage" class="form-control" maxlength="1500" required></textarea></div>
+            <div class="business-tool-actions"><button type="submit" class="btn btn-primary">Submit request</button></div>
+          </form>
+        </section>
+        <section class="panel-card">
+          <div class="panel-header"><div><h2>Your support requests</h2><p>Requests are saved to the platform support queue.</p></div></div>
+          <div id="businessSupportTickets" class="support-ticket-list"></div>
+        </section>
+      </section>
+      <p class="support-note" style="margin-top:18px;">Please do not include patient diagnoses, medical records, or other sensitive health information in support requests.</p>
+    </main>
+  </div>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="../../js/config.js"></script><script src="../../js/ui.js"></script><script src="../../js/api.js"></script><script src="../../js/auth.js"></script><script src="../../js/business-dashboard.js"></script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+spring:
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:h2:file:./data/secondserve;MODE=MySQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH}
+    username: ${SPRING_DATASOURCE_USERNAME:sa}
+    password: ${SPRING_DATASOURCE_PASSWORD:}
+  jpa:
+    hibernate:
+      ddl-auto: update
+
+jwt:
+  secret: ${JWT_SECRET:secondserve-local-development-secret-key-change-before-production-2026}
+  expiration: ${JWT_EXPIRATION_MS:86400000}
+
+firebase:
+  project-id: ${FIREBASE_PROJECT_ID:}
+
+secondserve:
+  seed-demo-data: ${SECOND_SERVE_SEED_DEMO_DATA:false}
+  admin:
+    email: ${SECOND_SERVE_ADMIN_EMAIL:admin@secondserve.com}
+    password: ${SECOND_SERVE_ADMIN_PASSWORD:poo9843372803}
+
+razorpay:
+  key-id: ${RAZORPAY_KEY_ID:}
+  key-secret: ${RAZORPAY_KEY_SECRET:}

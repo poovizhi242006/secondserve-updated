@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hospital Subscriptions — SecondServe Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../css/variables.css" />
+  <link rel="stylesheet" href="../../css/reset.css" />
+  <link rel="stylesheet" href="../../css/components.css" />
+  <link rel="stylesheet" href="../../css/dashboard.css" />
+  <link rel="stylesheet" href="../../css/admin.css" />
+  <style>
+    body[data-page="admin-subscriptions"] {
+      background:
+        radial-gradient(ellipse at 86% 0%, rgba(227, 100, 136, .18), transparent 34rem),
+        radial-gradient(ellipse at 8% 82%, rgba(184, 51, 90, .08), transparent 28rem),
+        var(--color-canvas);
+    }
+    .subscription-hero {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      overflow: hidden;
+      padding: 28px 32px;
+      margin: 0 0 24px;
+      border: 1px solid rgba(240, 117, 152, .34);
+      border-radius: 22px;
+      color: #fff;
+      background:
+        radial-gradient(circle at 88% 10%, rgba(240, 117, 152, .34), transparent 38%),
+        linear-gradient(120deg, #21111B, #51243B);
+      box-shadow: 0 18px 42px rgba(30, 17, 24, .16);
+    }
+    .subscription-hero h1 { margin: 7px 0 6px; color: #fff; font: 800 clamp(1.55rem, 3vw, 2.25rem) var(--font-display); letter-spacing: -.045em; }
+    .subscription-hero p { max-width: 650px; margin: 0; color: #F7D4E0; font-size: .86rem; line-height: 1.6; }
+    .subscription-hero .admin-eyebrow { color: #FF9EB8; }
+    .subscription-hero-mark { display: grid; width: 76px; height: 76px; flex: 0 0 auto; place-items: center; border: 1px solid rgba(255,255,255,.22); border-radius: 22px; background: rgba(255,255,255,.1); color: #FFE5EC; font-size: 2rem; }
+    .subscription-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .subscription-kpi-icon { display: grid !important; width: 34px; height: 34px; place-items: center; margin-bottom: 12px; border-radius: 11px; background: #FFF0F4; color: #B8335A !important; font-size: 1rem !important; }
+    .plan-heading { display: flex; align-items: end; justify-content: space-between; gap: 12px; margin: 30px 0 14px; }
+    .plan-heading h2 { margin: 0; font: 700 1.22rem var(--font-display); letter-spacing: -.025em; }
+    .plan-heading p { margin: 4px 0 0; color: var(--color-text-secondary); font-size: .8rem; }
+    .hospital-plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .hospital-plan-card { position: relative; display: flex; flex-direction: column; min-width: 0; padding: 23px; border: 1px solid var(--color-border); border-radius: 20px; background: rgba(255,255,255,.92); box-shadow: 0 10px 28px rgba(30,17,24,.055); transition: transform var(--transition-fast), box-shadow var(--transition-fast); }
+    .hospital-plan-card:hover { transform: translateY(-4px); box-shadow: 0 18px 36px rgba(30,17,24,.1); }
+    .hospital-plan-card.is-featured { border: 2px solid #E0527B; background: linear-gradient(180deg,#fff 0%,#FFF4F7 100%); box-shadow: 0 16px 36px rgba(184,51,90,.12); }
+    .plan-tag { display: inline-flex; align-self: flex-start; padding: 6px 9px; border-radius: 999px; background: #FFF0F4; color: #A52D50; font: 700 .59rem var(--font-mono); letter-spacing: .06em; }
+    .hospital-plan-card h3 { margin: 15px 0 5px; font: 800 1.2rem var(--font-display); letter-spacing: -.03em; }
+    .hospital-plan-card p { min-height: 40px; margin: 0; color: var(--color-text-secondary); font-size: .8rem; line-height: 1.55; }
+    .plan-cost { margin: 17px 0 14px; color: var(--color-navy); font: 800 1.65rem var(--font-display); letter-spacing: -.04em; }
+    .plan-cost small { color: var(--color-text-muted); font: 500 .75rem var(--font-sans); letter-spacing: 0; }
+    .plan-benefits { display: grid; gap: 10px; padding: 14px 0 0; margin: 0 0 4px; border-top: 1px solid var(--color-border); list-style: none; color: var(--color-text-secondary); font-size: .76rem; }
+    .plan-benefits li::before { content: "✓"; margin-right: 8px; color: #059669; font-weight: 800; }
+    .registry-panel { margin-top: 26px; }
+    .registry-panel .panel-header { padding-bottom: 15px; }
+    .registry-note { display: flex; align-items: center; gap: 8px; margin: 14px 0 0; color: var(--color-text-muted); font-size: .74rem; }
+    #adminSubscriptionBody select { min-width: 160px; }
+    @media (max-width: 900px) { .hospital-plans { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 680px) {
+      .subscription-hero { padding: 22px; }
+      .subscription-hero-mark { display: none; }
+      .subscription-kpis, .hospital-plans { grid-template-columns: 1fr; }
+      .plan-heading { align-items: flex-start; flex-direction: column; }
+    }
+  </style>
+</head>
+<body data-page="admin-subscriptions">
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div>
+        <a href="../../index.html" class="brand-logo">
+          <span class="brand-mark" aria-hidden="true">SS</span>
+          <span>SecondServe</span>
+        </a>
+        <nav class="sidebar-nav" aria-label="Platform administration">
+          <span class="sidebar-label">Platform Admin</span>
+          <a href="dashboard.html" class="nav-item"><span>Platform Telemetry</span></a>
+          <a href="businesses.html" class="nav-item"><span>Business Verification</span></a>
+          <a href="subscriptions.html" class="nav-item is-active" aria-current="page">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+            <span>Hospital Subscriptions</span>
+          </a>
+          <a href="recovery-rules.html" class="nav-item"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg><span>Recovery Rules Studio</span></a>
+          <a href="revenue-reports.html" class="nav-item"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg><span>Revenue &amp; Reports</span></a>
+          <a href="users.html" class="nav-item"><span>Customer Directory</span></a>
+          <a href="reports.html" class="nav-item"><span>Audit &amp; Disputes</span></a>
+        </nav>
+      </div>
+      <div class="sidebar-footer">
+        <div class="user-chip"><div class="user-avatar">AD</div><div class="user-meta"><strong id="adminUserName">Administrator</strong><span>Platform administration</span></div></div>
+        <button type="button" class="btn-logout" id="logoutBtn">Sign Out</button>
+      </div>
+    </aside>
+
+    <main class="main-workspace">
+      <section class="subscription-hero">
+        <div>
+          <span class="admin-eyebrow">SECONDSERVE · SUBSCRIPTION CONTROL</span>
+          <h1>Hospital subscriptions &amp; doctor access</h1>
+          <p>Manage hospital plans from one place. Every subscription sets the doctor-seat allowance and platform access for that care team.</p>
+        </div>
+        <div class="subscription-hero-mark" aria-hidden="true">✦</div>
+      </section>
+
+      <section class="admin-kpi-grid subscription-kpis" aria-label="Subscription summary">
+        <article class="admin-kpi"><span class="subscription-kpi-icon" aria-hidden="true">✚</span><span>ACTIVE HOSPITALS</span><strong id="subscriptionActiveCount">0</strong><small>Hospitals with an assigned plan</small></article>
+        <article class="admin-kpi"><span class="subscription-kpi-icon" aria-hidden="true">↗</span><span>GROWTH PLANS</span><strong id="subscriptionGrowthCount">0</strong><small>Up to 10 doctor accounts</small></article>
+        <article class="admin-kpi admin-kpi-accent"><span class="subscription-kpi-icon" aria-hidden="true">∞</span><span>ENTERPRISE PLANS</span><strong id="subscriptionEnterpriseCount">0</strong><small>Unlimited doctor access</small></article>
+      </section>
+
+      <div class="plan-heading">
+        <div><h2>Plans designed for every care team</h2><p>Choose capacity to match the hospital’s size and team.</p></div>
+        <span class="admin-live-pill"><span></span> DOCTOR ACCESS CONTROL</span>
+      </div>
+      <section class="hospital-plans" aria-label="Available hospital plans">
+        <article class="hospital-plan-card">
+          <span class="plan-tag">ESSENTIAL · 1 DOCTOR</span>
+          <h3>Hospital Starter</h3><p>For a single independent doctor or a small clinic getting started.</p>
+          <div class="plan-cost">₹0 <small>/ month</small></div>
+          <ul class="plan-benefits"><li>1 active doctor seat</li><li>Hospital workspace access</li><li>Core appointment tools</li></ul>
+        </article>
+        <article class="hospital-plan-card is-featured">
+          <span class="plan-tag">MOST POPULAR · 10 DOCTORS</span>
+          <h3>Hospital Growth</h3><p>More capacity for hospitals growing their online care team.</p>
+          <div class="plan-cost">₹1,499 <small>/ month</small></div>
+          <ul class="plan-benefits"><li>Up to 10 active doctor seats</li><li>Hospital workspace access</li><li>Team-ready operations</li></ul>
+        </article>
+        <article class="hospital-plan-card">
+          <span class="plan-tag">NETWORK · UNLIMITED</span>
+          <h3>Hospital Enterprise</h3><p>Flexible access for multi-specialty hospitals and larger networks.</p>
+          <div class="plan-cost">₹3,999 <small>/ month</small></div>
+          <ul class="plan-benefits"><li>Unlimited active doctor seats</li><li>Hospital workspace access</li><li>Built for multi-specialty teams</li></ul>
+        </article>
+      </section>
+
+      <section class="panel-card registry-panel">
+        <div class="panel-header">
+          <div><h2>Hospital subscription registry</h2><p>Assign or revoke access and set the doctor seat capacity.</p></div>
+        </div>
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead><tr><th>Hospital</th><th>Plan</th><th>Doctor seats</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="adminSubscriptionBody"></tbody>
+          </table>
+        </div>
+        <p class="registry-note"><span aria-hidden="true">ⓘ</span> Assigning a plan activates hospital access and applies the plan’s doctor-seat limit. Revoking a plan suspends new doctor access.</p>
+      </section>
+    </main>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="../../js/config.js"></script>
+  <script src="../../js/ui.js"></script>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/auth.js"></script>
+  <script src="../../js/admin-dashboard.js"></script>
+</body>
+</html>
