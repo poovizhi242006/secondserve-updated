@@ -5,7 +5,7 @@
 const APP_CONFIG = {
   APP_NAME: 'SecondServe',
   ADMIN_EMAIL: 'admin@secondserve.com',
-  API_BASE_URL: 'http://localhost:8080/api',
+  API_BASE_URL: 'https://secondserve-updated.onrender.com/api',
   GOOGLE_CLIENT_ID: '702125022404-vsfo7ech2em2pkg9lvjbgkqtnelsrmko.apps.googleusercontent.com',
   EMAILJS: {
     PUBLIC_KEY: 'JsG30h-oG9d09mZmveXqN',
