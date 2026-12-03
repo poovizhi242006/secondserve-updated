@@ -1029,7 +1029,7 @@ function renderBookingsPage(db, user) {
               b.status === 'CONFIRMED' && isCompletedAppointment
                 ? `<button type="button" class="btn btn-outline btn-sm" data-leave-feedback="${b.id}">${existingFeedback ? 'Edit feedback' : 'Leave feedback'}</button>`
                 : b.status === 'CONFIRMED'
-                  ? `<div style="display:flex;gap:8px;flex-wrap:wrap;"><a href="payments.html" class="btn btn-outline btn-sm">Manage payment</a><button type="button" class="btn btn-coral btn-sm" data-customer-cancel="${b.id}">Cancel Booking</button></div>`
+                  ? `<div style="display:flex;gap:8px;flex-wrap:wrap;"><a href="payments.html" class="btn btn-outline btn-sm">Manage payment</a><button type="button" class="btn btn-coral btn-sm" data-customer-cancel="${b.id}">Cancel Booking</button><button type="button" class="btn btn-outline btn-sm" data-leave-feedback="${b.id}">${existingFeedback ? 'Edit feedback' : 'Leave feedback'}</button></div>`
                 : b.status === 'PENDING_CONFIRMATION'
                   ? `<button type="button" class="btn btn-coral btn-sm" data-customer-cancel="${b.id}">Cancel Request</button>`
                   : b.status === 'DECLINED'
@@ -1103,18 +1103,17 @@ function renderPatientFeedbackPage(db, user) {
   const reviewList = document.getElementById('customerFeedbackHistory');
   if (!appointmentList || !reviewList) return;
 
-  const today = new Date().toISOString().slice(0, 10);
-  const completedBookings = db.bookings
+  const confirmedBookings = db.bookings
     .filter((booking) => booking.customerId === user.id && booking.status === 'CONFIRMED')
     .map((booking) => ({
       booking,
       slot: db.slots.find((item) => item.id === booking.slotId)
     }))
-    .filter(({ slot }) => slot && slot.slotDate < today)
+    .filter(({ slot }) => Boolean(slot))
     .sort((first, second) => second.slot.slotDate.localeCompare(first.slot.slotDate));
 
-  appointmentList.innerHTML = completedBookings.length
-    ? completedBookings.map(({ booking, slot }) => {
+  appointmentList.innerHTML = confirmedBookings.length
+    ? confirmedBookings.map(({ booking, slot }) => {
         const business = db.businesses.find((item) => item.id === booking.businessId);
         const service = db.services.find((item) => item.id === booking.serviceId);
         const hasReview = (db.patientFeedback || []).some((review) =>
@@ -1131,7 +1130,7 @@ function renderPatientFeedbackPage(db, user) {
           </button>
         </article>`;
       }).join('')
-    : '<div class="customer-feedback-empty"><strong>No completed appointments yet</strong><span>After a confirmed appointment has passed, you can share your experience here.</span></div>';
+    : '<div class="customer-feedback-empty"><strong>No confirmed appointments yet</strong><span>After your provider confirms an appointment, you can share your experience here.</span></div>';
   bindPatientFeedbackButtons(appointmentList, user);
 
   const reviews = (db.patientFeedback || [])
@@ -1204,9 +1203,9 @@ function bindPatientFeedbackForm(user) {
       item.id === bookingId && item.customerId === user.id && item.status === 'CONFIRMED'
     );
     const slot = booking && latestDb.slots.find((item) => item.id === booking.slotId);
-    if (!booking || !slot || slot.slotDate >= new Date().toISOString().slice(0, 10) ||
+    if (!booking || !slot ||
         !Number.isInteger(rating) || rating < 1 || rating > 5) {
-      UI.showToast('Feedback is available after a completed appointment. Choose a rating from 1 to 5.', 'error');
+      UI.showToast('Feedback is available after provider confirmation. Choose a rating from 1 to 5.', 'error');
       return;
     }
 
