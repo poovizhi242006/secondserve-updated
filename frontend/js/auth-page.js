@@ -146,18 +146,23 @@ document.addEventListener('DOMContentLoaded', () => {
         submitBtn.textContent = 'Signing in...';
       }
 
-      const res = await Auth.login(email, password, portalRole);
-      if (!res.ok) {
+      try {
+        const res = await Auth.login(email, password, portalRole);
+        if (!res.ok) {
+          showAuthError(res.message || 'Sign in failed. Please check your details and try again.');
+          return;
+        }
+
+        if (window.UI?.showToast) UI.showToast(`Welcome back, ${res.user.fullName}!`);
+        window.location.href = res.redirectUrl;
+      } catch (error) {
+        showAuthError(error.message || 'Sign in failed. Please try again.');
+      } finally {
         if (submitBtn) {
           submitBtn.disabled = false;
           submitBtn.textContent = defaultButtonText;
         }
-        showAuthError(res.message);
-        return;
       }
-
-      if (window.UI?.showToast) UI.showToast(`Welcome back, ${res.user.fullName}!`);
-      window.location.href = res.redirectUrl;
     });
   }
 

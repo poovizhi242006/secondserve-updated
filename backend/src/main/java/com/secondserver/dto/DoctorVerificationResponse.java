@@ -13,6 +13,8 @@ public class DoctorVerificationResponse {
     private String fullName;
     private String email;
     private String department;
+    private String phone;
+    private String licenseNumber;
     private Long businessId;
     private String hospitalName;
     private String status;

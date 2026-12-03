@@ -35,6 +35,31 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
   renderBusinessPortal(db);
 
+  if (document.body.dataset.page === 'business-team' && cachedBusiness) {
+    let refreshingTeam = false;
+    let lastTeamRefreshError = '';
+    window.setInterval(async () => {
+      if (document.visibilityState !== 'visible' || refreshingTeam) return;
+      refreshingTeam = true;
+      try {
+        await refreshHospitalTeamFromBackend(cachedBusiness);
+        renderHospitalTeamPage(cachedBusiness);
+        lastTeamRefreshError = '';
+      } catch (error) {
+        if (error.status === 401 || error.status === 403) {
+          Auth.logout();
+          return;
+        }
+        if (error.message !== lastTeamRefreshError) {
+          UI.showToast(`Doctor review status could not be refreshed: ${error.message}`, 'error');
+          lastTeamRefreshError = error.message;
+        }
+      } finally {
+        refreshingTeam = false;
+      }
+    }, 15000);
+  }
+
   window.addEventListener('secondserve:db-updated', (event) => {
     renderBusinessPortal(event.detail);
     scheduleHospitalAppointmentSync(event.detail, cachedBusiness);
@@ -895,7 +920,8 @@ function renderHospitalDashboardPage(db, business) {
 
   const activeTeam = team ? team.filter((member) => member.status === 'ACTIVE') : [];
   const pendingInvites = team ? team.filter((member) =>
-    member.status === 'INVITED' || member.status === 'PENDING' || member.status === 'PENDING_APPROVAL'
+    member.status === 'INVITED' || member.status === 'PENDING' ||
+    member.status === 'APPROVED' || member.status === 'PENDING_APPROVAL'
   ) : [];
   const activeServices = db.services.filter((service) => service.businessId === business.id);
   const activeWaitlists = db.waitlist.filter(
@@ -1040,17 +1066,31 @@ function renderHospitalTeamPage(business) {
   const teamCount = document.getElementById('hospitalTeamCount');
   const shareOutput = document.getElementById('hospitalInviteShare');
   const migrateButton = document.getElementById('hospitalMigrateLegacyTeam');
+  const noticeTitle = document.getElementById('hospitalTeamNoticeTitle');
+  const noticeText = document.getElementById('hospitalTeamNoticeText');
   if (!form || !teamBody || !teamCount) return;
+
+  if (noticeTitle && noticeText) {
+    noticeTitle.textContent = APP_CONFIG.DEMO_MODE
+      ? 'Demo access enabled'
+      : 'Subscription-controlled access';
+    noticeText.textContent = APP_CONFIG.DEMO_MODE
+      ? 'Hospital subscriptions and doctor-seat limits are presentation concepts and do not block this demo. Invite a doctor, have the platform admin review the profile, then share the activation link so the doctor can finish setup.'
+      : 'The server checks your active subscription and doctor-seat limit. Invitation links are shared manually; the doctor must open the link and create a password before the platform admin can approve the account.';
+  }
 
   const activeTeamCount = team.filter((member) => member.status === 'ACTIVE').length;
   const pendingInviteCount = team.filter((member) =>
-    member.status === 'PENDING' || member.status === 'INVITED' || member.status === 'PENDING_APPROVAL'
+    member.status === 'PENDING' || member.status === 'INVITED' ||
+    member.status === 'APPROVED' || member.status === 'PENDING_APPROVAL'
   ).length;
-  const seatLimit = business.subscriptionStatus === 'ACTIVE'
-    ? Number(business.subscriptionDoctorSeats ?? (business.subscriptionPlan === 'ENTERPRISE' ? -1 : business.subscriptionPlan === 'PRO' ? 10 : 1))
-    : 0;
+  const seatLimit = APP_CONFIG.DEMO_MODE
+    ? -1
+    : business.subscriptionStatus === 'ACTIVE'
+      ? Number(business.subscriptionDoctorSeats ?? (business.subscriptionPlan === 'ENTERPRISE' ? -1 : business.subscriptionPlan === 'PRO' ? 10 : 1))
+      : 0;
   teamCount.textContent = seatLimit < 0
-    ? `${activeTeamCount} ACTIVE · ${pendingInviteCount} INVITED · UNLIMITED SEATS`
+    ? `${activeTeamCount} ACTIVE · ${pendingInviteCount} INVITED · ${APP_CONFIG.DEMO_MODE ? 'DEMO ACCESS · ' : ''}UNLIMITED SEATS`
     : `${activeTeamCount} ACTIVE · ${pendingInviteCount} INVITED · ${seatLimit} SEATS`;
 
   teamBody.innerHTML = team.length
@@ -1058,11 +1098,11 @@ function renderHospitalTeamPage(business) {
         <tr>
           <td><strong>${UI.escapeHtml(member.name)}</strong><small class="hospital-team-email">${UI.escapeHtml(member.email)}</small></td>
           <td>${UI.escapeHtml(member.department)}</td>
-          <td><span class="badge ${member.status === 'ACTIVE' ? 'badge-lime' : member.status === 'REVOKED' ? 'badge-neutral' : 'badge-coral'}">${member.status === 'ACTIVE' ? 'ACTIVE' : member.status === 'REVOKED' ? 'ACCESS REVOKED' : member.status === 'PENDING_APPROVAL' ? 'PLATFORM APPROVAL PENDING' : 'INVITATION PENDING'}</span></td>
+          <td><span class="badge ${member.status === 'ACTIVE' ? 'badge-lime' : member.status === 'REVOKED' ? 'badge-neutral' : 'badge-coral'}">${member.status === 'ACTIVE' ? 'ACTIVE' : member.status === 'REVOKED' ? 'ACCESS REVOKED' : member.status === 'PENDING_APPROVAL' ? 'PLATFORM APPROVAL PENDING' : member.status === 'APPROVED' ? 'APPROVED · AWAITING ACTIVATION' : 'INVITATION PENDING'}</span></td>
           <td>
             <div class="hospital-team-actions">
-              ${member.kind === 'INVITATION' && member.status === 'PENDING' ? `<button type="button" class="btn btn-outline hospital-team-action" data-team-link="${UI.escapeHtml(member.serverId || member.id)}">Get activation link</button>` : ''}
-              ${(member.status === 'ACTIVE' || (member.kind === 'INVITATION' && (member.status === 'PENDING' || member.status === 'PENDING_APPROVAL'))) ? `<button type="button" class="btn btn-outline hospital-team-action" data-team-remove="${UI.escapeHtml(member.kind)}:${UI.escapeHtml(member.serverId || member.id)}">${member.status === 'ACTIVE' ? 'Revoke access' : 'Revoke invite'}</button>` : ''}
+              ${member.kind === 'INVITATION' && member.status === 'APPROVED' ? `<button type="button" class="btn btn-outline hospital-team-action" data-team-link="${UI.escapeHtml(member.serverId || member.id)}">Get activation link</button>` : ''}
+              ${(member.status === 'ACTIVE' || (member.kind === 'INVITATION' && (member.status === 'PENDING' || member.status === 'APPROVED' || member.status === 'PENDING_APPROVAL'))) ? `<button type="button" class="btn btn-outline hospital-team-action" data-team-remove="${UI.escapeHtml(member.kind)}:${UI.escapeHtml(member.serverId || member.id)}">${member.status === 'ACTIVE' ? 'Revoke access' : 'Revoke invite'}</button>` : ''}
               ${member.kind === 'DOCTOR' && member.status === 'REVOKED' ? `<button type="button" class="btn btn-outline hospital-team-action" data-team-restore="${UI.escapeHtml(member.serverId || member.id)}">Restore access</button>` : ''}
             </div>
           </td>
@@ -1100,7 +1140,7 @@ function renderHospitalTeamPage(business) {
         });
         showDoctorInvitationLink(invitation.fullName, invitation.activationToken, shareOutput);
         await refreshHospitalTeamFromBackend(business);
-        UI.showToast('Secure invitation created. Share the activation link with the doctor.');
+        UI.showToast('Doctor profile sent to the platform admin for review. Share the activation link after approval.');
       } catch (error) {
         UI.showToast(`Doctor invitation failed: ${error.message}`, 'error');
       } finally {
@@ -1239,7 +1279,7 @@ function showDoctorInvitationLink(doctorName, invitationToken, output) {
   if (!output) return;
   const url = getDoctorActivationUrl(invitationToken);
   output.hidden = false;
-  output.innerHTML = `<strong>Activation link for ${UI.escapeHtml(doctorName)}</strong><a href="${UI.escapeHtml(url)}" target="_blank" rel="noopener">${UI.escapeHtml(url)}</a><small>Copy and share this link with the invited doctor. The token is shown only once.</small>`;
+  output.innerHTML = `<strong>Activation link for ${UI.escapeHtml(doctorName)}</strong><a href="${UI.escapeHtml(url)}" target="_blank" rel="noopener">${UI.escapeHtml(url)}</a><small>Share this link after the platform admin approves the doctor profile. The token is shown only once.</small>`;
 }
 
 function renderBusinessNotificationsPage(db, business) {

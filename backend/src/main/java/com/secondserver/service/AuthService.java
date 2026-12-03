@@ -4,6 +4,7 @@ import com.secondserver.dto.AuthResponse;
 import com.secondserver.dto.LoginRequest;
 import com.secondserver.dto.RegisterRequest;
 import com.secondserver.dto.DoctorActivationRequest;
+import com.secondserver.config.DemoMode;
 import com.secondserver.entity.Role;
 import com.secondserver.entity.User;
 import com.secondserver.entity.DoctorInvitation;
@@ -31,6 +32,7 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final JwtUtil jwtUtil;
     private final DoctorInvitationRepository invitationRepository;
+    private final DemoMode demoMode;
 
     public AuthResponse register(RegisterRequest request) {
         if (request.getRole() == Role.ADMIN || request.getRole() == Role.DOCTOR) {
@@ -77,7 +79,7 @@ public class AuthService {
                     ? null
                     : userRepository.findById(user.getBusinessId()).orElse(null);
             if (business == null || !business.isActive() ||
-                    !"ACTIVE".equalsIgnoreCase(business.getSubscriptionStatus())) {
+                    (!demoMode.isEnabled() && !"ACTIVE".equalsIgnoreCase(business.getSubscriptionStatus()))) {
                 throw new IllegalArgumentException("Doctor access is currently unavailable. Contact your hospital administrator.");
             }
         }
@@ -90,22 +92,25 @@ public class AuthService {
     public AuthResponse activateDoctor(DoctorActivationRequest request) {
         String tokenHash = hashInvitationToken(request.getInvitationToken());
         DoctorInvitation invitation = invitationRepository
-                .findClaimableInvitation(tokenHash, InvitationStatus.PENDING, LocalDateTime.now())
-                .orElseThrow(() -> new IllegalArgumentException("This doctor invitation is invalid or has expired."));
+                .findClaimableInvitation(tokenHash, InvitationStatus.APPROVED, LocalDateTime.now())
+                .orElseThrow(() -> new IllegalArgumentException("This doctor invitation is not approved or has expired."));
 
         User business = userRepository.findByIdForUpdate(invitation.getBusinessId())
                 .orElseThrow(() -> new IllegalArgumentException("The inviting hospital could not be found."));
-        if (!business.isActive() || !"ACTIVE".equalsIgnoreCase(business.getSubscriptionStatus())) {
+        if (!business.isActive() ||
+                (!demoMode.isEnabled() && !"ACTIVE".equalsIgnoreCase(business.getSubscriptionStatus()))) {
             throw new IllegalArgumentException("The hospital subscription is not active.");
         }
         if (userRepository.existsByEmail(invitation.getEmail())) {
             throw new IllegalArgumentException("An account already exists for this invitation email.");
         }
 
-        int seatLimit = business.getSubscriptionDoctorSeats() == null ? 0 : business.getSubscriptionDoctorSeats();
-        long activeDoctors = userRepository.countByBusinessIdAndRoleAndActiveTrue(business.getId(), Role.DOCTOR);
-        if (seatLimit == 0 || (seatLimit > 0 && activeDoctors >= seatLimit)) {
-            throw new IllegalArgumentException("The hospital has no available doctor seats.");
+        if (!demoMode.isEnabled()) {
+            int seatLimit = business.getSubscriptionDoctorSeats() == null ? 0 : business.getSubscriptionDoctorSeats();
+            long activeDoctors = userRepository.countByBusinessIdAndRoleAndActiveTrue(business.getId(), Role.DOCTOR);
+            if (seatLimit == 0 || (seatLimit > 0 && activeDoctors >= seatLimit)) {
+                throw new IllegalArgumentException("The hospital has no available doctor seats.");
+            }
         }
 
         User doctor = userRepository.save(User.builder()
@@ -118,11 +123,11 @@ public class AuthService {
                 .businessName(business.getBusinessName())
                 .department(invitation.getDepartment())
                 .licenseNumber(invitation.getLicenseNumber())
-                .verified(false)
-                .active(false)
+                .verified(true)
+                .active(true)
                 .build());
 
-        invitation.setStatus(InvitationStatus.PENDING_APPROVAL);
+        invitation.setStatus(InvitationStatus.ACCEPTED);
         invitation.setClaimedUserId(doctor.getId());
         invitationRepository.save(invitation);
 

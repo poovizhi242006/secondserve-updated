@@ -15,6 +15,7 @@ firebase:
   project-id: ${FIREBASE_PROJECT_ID:}
 
 secondserve:
+  demo-mode: ${SECOND_SERVE_DEMO_MODE:true}
   seed-demo-data: ${SECOND_SERVE_SEED_DEMO_DATA:false}
   admin:
     email: ${SECOND_SERVE_ADMIN_EMAIL:admin@secondserve.com}

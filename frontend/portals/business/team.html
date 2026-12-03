@@ -74,8 +74,8 @@
       </div>
 
       <div class="team-prototype-notice" role="note">
-        <strong>Subscription-controlled access</strong>
-        <span>The server checks your active subscription and doctor-seat limit. An invitation becomes an account only after the doctor opens the secure activation link and creates a password. Links are not emailed automatically; share them directly with the invited doctor.</span>
+        <strong id="hospitalTeamNoticeTitle">Demo access enabled</strong>
+        <span id="hospitalTeamNoticeText">Hospital subscriptions and doctor-seat limits are presentation concepts and do not block this demo. Invite a doctor, share the secure activation link, then approve the doctor account from the platform admin console.</span>
       </div>
 
       <div class="hospital-team-layout">
@@ -86,18 +86,18 @@
               <p>Create a secure, time-limited invitation for a doctor’s work email.</p>
             </div>
           </div>
-          <form id="hospitalInviteForm" class="hospital-invite-form">
+          <form id="hospitalInviteForm" class="hospital-invite-form" autocomplete="off">
             <div class="form-group">
               <label for="doctorInviteName">Doctor name</label>
-              <input id="doctorInviteName" name="doctorName" class="form-control" type="text" autocomplete="name" maxlength="100" required />
+              <input id="doctorInviteName" name="doctorName" class="form-control" type="text" autocomplete="off" maxlength="100" required />
             </div>
             <div class="form-group">
               <label for="doctorInviteEmail">Work email</label>
-              <input id="doctorInviteEmail" name="doctorEmail" class="form-control" type="email" autocomplete="email" maxlength="254" required />
+              <input id="doctorInviteEmail" name="doctorEmail" class="form-control" type="email" autocomplete="off" maxlength="254" required />
             </div>
             <div class="form-group">
               <label for="doctorInvitePhone">Contact number</label>
-              <input id="doctorInvitePhone" name="doctorPhone" class="form-control" type="tel" autocomplete="tel" maxlength="30" placeholder="+91 98765 43210" required />
+              <input id="doctorInvitePhone" name="doctorPhone" class="form-control" type="tel" autocomplete="off" maxlength="30" placeholder="+91 98765 43210" required />
             </div>
             <div class="form-group">
               <label for="doctorInviteDepartment">Department or specialty</label>
@@ -121,7 +121,7 @@
           </div>
           <div class="hospital-access-rule">
             <span class="hospital-access-mark" aria-hidden="true">H</span>
-            <div><strong>Hospital admin</strong><p>Manages the hospital workspace and requests doctor access within the assigned plan.</p></div>
+            <div><strong>Hospital admin</strong><p>Manages the hospital workspace and requests doctor access.</p></div>
           </div>
           <div class="hospital-access-rule">
             <span class="hospital-access-mark" aria-hidden="true">D</span>

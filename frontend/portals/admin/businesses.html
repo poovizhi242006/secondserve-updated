@@ -110,9 +110,9 @@
               <tr>
                 <th>Doctor &amp; Work Email</th>
                 <th>Hospital</th>
-                <th>Department</th>
+                <th>Specialty</th>
                 <th>Verification Status</th>
-                <th>Governance Action</th>
+                <th>Profile</th>
               </tr>
             </thead>
             <tbody id="adminDoctorVerificationBody"></tbody>
@@ -121,6 +121,33 @@
       </section>
     </main>
   </div>
+
+  <dialog id="doctorVerificationDialog" class="doctor-review-dialog" aria-labelledby="doctorReviewTitle" aria-describedby="doctorReviewDescription">
+    <div class="doctor-review-card">
+      <header class="doctor-review-header">
+        <div>
+          <span class="doctor-review-eyebrow">SECONDSERVE · CARE TEAM REVIEW</span>
+          <h2 id="doctorReviewTitle">Doctor profile</h2>
+        </div>
+        <button type="button" class="doctor-review-close" data-close-doctor-review aria-label="Close doctor profile">&times;</button>
+      </header>
+      <p id="doctorReviewDescription" class="doctor-review-description">Review the hospital-submitted details before deciding whether to approve this doctor.</p>
+      <dl class="doctor-review-details">
+        <div><dt>Doctor name</dt><dd id="doctorReviewName"></dd></div>
+        <div><dt>Work email</dt><dd id="doctorReviewEmail"></dd></div>
+        <div><dt>Hospital</dt><dd id="doctorReviewHospital"></dd></div>
+        <div><dt>Specialty</dt><dd id="doctorReviewDepartment"></dd></div>
+        <div><dt>Contact number</dt><dd id="doctorReviewPhone"></dd></div>
+        <div><dt>Medical registration</dt><dd id="doctorReviewLicense"></dd></div>
+        <div><dt>Submitted</dt><dd id="doctorReviewCreated"></dd></div>
+      </dl>
+      <p id="doctorReviewNextStep" class="doctor-review-next-step"></p>
+      <div class="doctor-review-actions">
+        <button type="button" class="btn btn-coral" data-review-doctor="reject">Reject profile</button>
+        <button type="button" class="btn btn-lime" data-review-doctor="approve">Approve profile</button>
+      </div>
+    </div>
+  </dialog>
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>

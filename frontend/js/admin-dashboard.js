@@ -32,6 +32,11 @@ document.addEventListener('DOMContentLoaded', async () => {
   renderPage(db);
   if (page === 'admin-businesses') {
     await loadDoctorVerificationQueue();
+    window.setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        loadDoctorVerificationQueue({ notifyError: false });
+      }
+    }, 15000);
   }
 
   window.addEventListener('storage', (event) => {
@@ -734,9 +739,69 @@ function renderExpenseList(db) {
 /* ==========================================================================
    2. BUSINESS VERIFICATION & ACCOUNT MANAGEMENT
    ========================================================================== */
-async function loadDoctorVerificationQueue() {
+let doctorVerificationQueueLoading = false;
+
+async function loadDoctorVerificationQueue({ notifyError = true } = {}) {
   const body = document.getElementById('adminDoctorVerificationBody');
-  if (!body) return;
+  if (!body || doctorVerificationQueueLoading) return;
+  doctorVerificationQueueLoading = true;
+  const dialog = document.getElementById('doctorVerificationDialog');
+  let selectedDoctor = null;
+
+  function closeDoctorDialog() {
+    if (dialog && dialog.open) dialog.close();
+    selectedDoctor = null;
+  }
+
+  function showDoctorDialog(doctor) {
+    selectedDoctor = doctor;
+    document.getElementById('doctorReviewName').textContent = doctor.fullName || 'Not provided';
+    document.getElementById('doctorReviewEmail').textContent = doctor.email || 'Not provided';
+    document.getElementById('doctorReviewHospital').textContent = doctor.hospitalName || 'Hospital';
+    document.getElementById('doctorReviewDepartment').textContent = doctor.department || 'Not specified';
+    document.getElementById('doctorReviewPhone').textContent = doctor.phone || 'Not provided';
+    document.getElementById('doctorReviewLicense').textContent = doctor.licenseNumber || 'Not provided';
+    document.getElementById('doctorReviewCreated').textContent = doctor.createdAt
+      ? new Date(doctor.createdAt).toLocaleString()
+      : 'Not available';
+    document.getElementById('doctorReviewNextStep').textContent =
+      doctor.status === 'PENDING_APPROVAL'
+        ? 'This doctor has already activated their account. Approving will enable hospital access.'
+        : 'Approving this profile lets the doctor use the shared invitation link to finish account activation.';
+    dialog.showModal();
+  }
+
+  if (dialog && !dialog.dataset.bound) {
+    dialog.dataset.bound = 'true';
+    dialog.querySelector('[data-close-doctor-review]').addEventListener('click', closeDoctorDialog);
+    dialog.querySelectorAll('[data-review-doctor]').forEach((button) => {
+      button.addEventListener('click', async () => {
+        if (!selectedDoctor) return;
+        const action = button.dataset.reviewDoctor;
+        const actionButtons = dialog.querySelectorAll('[data-review-doctor]');
+        actionButtons.forEach((item) => { item.disabled = true; });
+        try {
+          await BackendApi.request(
+            `/admin/doctor-verifications/${encodeURIComponent(selectedDoctor.invitationId)}/${action}`,
+            { method: 'POST' }
+          );
+          const approvedBeforeActivation = action === 'approve' && selectedDoctor.status !== 'PENDING_APPROVAL';
+          closeDoctorDialog();
+          UI.showToast(action === 'approve'
+            ? approvedBeforeActivation
+              ? 'Doctor profile approved. They can now activate using the hospital invitation link.'
+              : 'Doctor profile approved and hospital access activated.'
+            : 'Doctor profile rejected.');
+          await loadDoctorVerificationQueue();
+        } catch (error) {
+          UI.showToast(`Could not ${action} doctor profile: ${error.message}`, 'error');
+        } finally {
+          actionButtons.forEach((item) => { item.disabled = false; });
+        }
+      });
+    });
+  }
+
   try {
     const pending = await BackendApi.request('/admin/doctor-verifications');
     body.innerHTML = pending.length
@@ -745,53 +810,23 @@ async function loadDoctorVerificationQueue() {
           <td><strong>${UI.escapeHtml(doctor.fullName)}</strong><small class="hospital-team-email">${UI.escapeHtml(doctor.email)}</small></td>
           <td>${UI.escapeHtml(doctor.hospitalName || 'Hospital')}</td>
           <td>${UI.escapeHtml(doctor.department || 'Not specified')}</td>
-          <td><span class="badge badge-coral">PENDING APPROVAL</span></td>
-          <td>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button type="button" class="btn btn-lime btn-sm" data-approve-doctor="${doctor.invitationId}">Accept Doctor</button>
-              <button type="button" class="btn btn-coral btn-sm" data-reject-doctor="${doctor.invitationId}">Reject Doctor</button>
-            </div>
-          </td>
+          <td><span class="badge badge-coral">${doctor.status === 'PENDING_APPROVAL' ? 'ACCOUNT · AWAITING APPROVAL' : 'PROFILE · AWAITING REVIEW'}</span></td>
+          <td><button type="button" class="btn btn-outline btn-sm" data-view-doctor="${UI.escapeHtml(doctor.invitationId)}">View profile</button></td>
         </tr>
       `).join('')
-      : '<tr><td colspan="5" class="empty-state">No doctors are waiting for platform approval.</td></tr>';
+      : '<tr><td colspan="5" class="empty-state">No doctor profiles are waiting for review.</td></tr>';
 
-    body.querySelectorAll('[data-approve-doctor]').forEach((button) => {
-      button.addEventListener('click', async () => {
-        if (!window.confirm('Accept this doctor and grant hospital portal access?')) return;
-        button.disabled = true;
-        try {
-          await BackendApi.request(`/admin/doctor-verifications/${encodeURIComponent(button.dataset.approveDoctor)}/approve`, {
-            method: 'POST'
-          });
-          UI.showToast('Doctor accepted and activated.');
-          await loadDoctorVerificationQueue();
-        } catch (error) {
-          button.disabled = false;
-          UI.showToast(`Could not approve doctor: ${error.message}`, 'error');
-        }
-      });
-    });
-
-    body.querySelectorAll('[data-reject-doctor]').forEach((button) => {
-      button.addEventListener('click', async () => {
-        if (!window.confirm('Reject this doctor and deactivate the activated account?')) return;
-        button.disabled = true;
-        try {
-          await BackendApi.request(`/admin/doctor-verifications/${encodeURIComponent(button.dataset.rejectDoctor)}/reject`, {
-            method: 'POST'
-          });
-          UI.showToast('Doctor verification rejected.');
-          await loadDoctorVerificationQueue();
-        } catch (error) {
-          button.disabled = false;
-          UI.showToast(`Could not reject doctor: ${error.message}`, 'error');
-        }
+    body.querySelectorAll('[data-view-doctor]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const doctor = pending.find((item) => String(item.invitationId) === button.dataset.viewDoctor);
+        if (doctor) showDoctorDialog(doctor);
       });
     });
   } catch (error) {
     body.innerHTML = '<tr><td colspan="5" class="empty-state">Doctor verification requests could not be loaded.</td></tr>';
-    UI.showToast(`Could not load doctor verification requests: ${error.message}`, 'error');
+    if (notifyError) UI.showToast(`Could not load doctor verification requests: ${error.message}`, 'error');
+  } finally {
+    doctorVerificationQueueLoading = false;
   }
 }
 

@@ -1348,6 +1348,131 @@ body[data-page="customer-dashboard"] .dashboard-appointment-downloads {
 .hospital-migrate-legacy { margin: 0 0 14px; }
 .hospital-response-time { display: block; margin-top: 5px; color: var(--color-text-muted); font-family: var(--font-mono); font-size: 0.66rem; }
 
+.doctor-review-dialog {
+  width: min(100% - 32px, 560px);
+  max-width: none;
+  max-height: min(88vh, 760px);
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  border-radius: 22px;
+  background: transparent;
+  color: var(--color-text);
+}
+
+.doctor-review-dialog::backdrop {
+  background: rgba(21, 11, 17, 0.68);
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+}
+
+.doctor-review-card {
+  max-height: min(88vh, 760px);
+  overflow-y: auto;
+  padding: clamp(22px, 5vw, 32px);
+  border: 1px solid rgba(219, 112, 149, 0.34);
+  border-radius: 22px;
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(244, 139, 168, 0.22), transparent 40%),
+    #FFFFFF;
+  box-shadow: 0 26px 80px rgba(18, 8, 15, 0.35);
+}
+
+.doctor-review-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.doctor-review-eyebrow {
+  color: var(--color-coral);
+  font: 700 0.66rem var(--font-mono);
+  letter-spacing: 0.12em;
+}
+
+.doctor-review-header h2 {
+  margin: 7px 0 0;
+  color: var(--color-navy);
+  font: 800 1.4rem var(--font-display);
+}
+
+.doctor-review-close {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  place-items: center;
+  border: 1px solid var(--color-border);
+  border-radius: 11px;
+  background: var(--color-rose-tint);
+  color: var(--color-text-secondary);
+  font-size: 1.4rem;
+  line-height: 1;
+}
+
+.doctor-review-close:hover {
+  border-color: var(--color-border-strong);
+  color: var(--color-coral);
+}
+
+.doctor-review-description {
+  margin: 10px 0 18px;
+  color: var(--color-text-secondary);
+  font-size: 0.84rem;
+  line-height: 1.55;
+}
+
+.doctor-review-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+}
+
+.doctor-review-details > div {
+  min-width: 0;
+  padding: 12px 13px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: #FFF9FB;
+}
+
+.doctor-review-details dt {
+  margin-bottom: 5px;
+  color: var(--color-text-muted);
+  font: 700 0.64rem var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.doctor-review-details dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: var(--color-navy);
+  font-size: 0.83rem;
+  font-weight: 650;
+}
+
+.doctor-review-next-step {
+  padding: 11px 13px;
+  margin: 15px 0 0;
+  border: 1px solid rgba(184, 51, 90, 0.15);
+  border-radius: 12px;
+  background: var(--color-rose-tint);
+  color: var(--color-text-secondary);
+  font-size: 0.76rem;
+  line-height: 1.5;
+}
+
+.doctor-review-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
+
 /* ==========================================================================
    RESPONSIVE BREAKPOINTS
    ========================================================================== */
@@ -1573,6 +1698,10 @@ body[data-page="customer-dashboard"] .dashboard-appointment-downloads {
 
   .hospital-team-actions {
     min-width: 165px;
+  }
+
+  .doctor-review-details {
+    grid-template-columns: 1fr;
   }
 
   .payment-kpis {

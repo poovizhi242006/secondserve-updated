@@ -15,9 +15,11 @@ SecondServe recovers last-minute cancelled appointment slots automatically by ma
 The standalone customer and non-doctor demo features still store platform data in browser storage. Those flows are not a production security boundary. Doctor invitations, subscription seat limits, doctor authentication, and doctor appointment responses are enforced by the Spring backend.
 
 ### Secure doctor access
-The Doctor Access link opens `frontend/doctor-access.html`. Hospitals authenticate through the backend, invite a doctor from Doctors & Staff, and share the generated one-time activation link directly; invitation email delivery is not configured. Doctors activate their account and sign in through the same page. The API scopes each appointment query to the authenticated doctor's hospital and assigned doctor ID.
+The Doctor Access link opens `frontend/doctor-access.html`. Hospitals authenticate through the backend and submit a doctor profile from Doctors & Staff. The platform admin reviews the profile in Business Verification and can inspect the submitted contact, specialty, and registration details before approving or rejecting it. After approval, the hospital shares the one-time activation link directly; invitation email delivery is not configured. The doctor sets a password and can then sign in. The admin queue and hospital team page refresh review status automatically while open. The API scopes each appointment query to the authenticated doctor's hospital and assigned doctor ID.
 
 The backend runs locally without installing MySQL: it uses a persistent H2 database at `backend/data/secondserve.mv.db` by default. Keep this file to preserve backend users, invitations, subscriptions, and appointments between restarts. To use MySQL instead, set `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, and `SPRING_DATASOURCE_PASSWORD` in the backend process environment.
+
+Demo mode is enabled by default (`SECOND_SERVE_DEMO_MODE=true` and `APP_CONFIG.DEMO_MODE=true`): hospital subscriptions and doctor-seat limits are presentation concepts and do not block invitations, doctor access, appointment imports, or slot creation. Authentication, hospital ownership checks, invitation activation, and platform-admin approval remain enforced. Set both flags to `false` for deployments that need subscription and seat enforcement.
 
 To start the local backend, run `mvn spring-boot:run` from the `backend/` directory. Serve the `frontend/` directory with VS Code Live Server and open `doctor-access.html`; the other portals remain available from the same frontend server.
 
@@ -32,7 +34,7 @@ $env:SECOND_SERVE_ADMIN_PASSWORD = (New-Object System.Net.NetworkCredential("", 
 mvn spring-boot:run
 ```
 
-On the first hospital sign-in, an existing local hospital account is provisioned in the backend using its verified credentials. Existing browser-only doctor entries can be moved into secure invitations from Doctors & Staff; the active hospital subscription and seat limit are checked server-side. Existing appointments are imported by the hospital portal and linked to an activated doctor only when the assignment matches that doctor's backend account. Existing records assigned to an unactivated or unmatched doctor remain unassigned until the hospital reassigns them.
+On the first hospital sign-in, an existing local hospital account is provisioned in the backend using its verified credentials. Existing browser-only doctor entries can be moved into secure invitations from Doctors & Staff. Subscription and seat restrictions apply only when demo mode is disabled. Existing appointments are imported by the hospital portal and linked to an activated doctor only when the assignment matches that doctor's backend account. Existing records assigned to an unactivated or unmatched doctor remain unassigned until the hospital reassigns them.
 
 The admin Hospital Subscriptions page also syncs existing active or revoked plan assignments to the backend. Each hospital must sign in once first so its secure account exists; assignments that exceed the plan's doctor-seat limit are reported and must be resolved before they can sync. Appointment changes are currently synchronized when the hospital portal opens and while it is open and receives shared-state updates; customer booking actions are not yet direct writes to the secure appointment API.
 

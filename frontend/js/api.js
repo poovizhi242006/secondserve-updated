@@ -15,32 +15,47 @@ const BackendApi = {
       : (options.token || Auth.getBackendToken());
     if (token) headers.Authorization = `Bearer ${token}`;
 
-    let response;
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 60000);
     try {
-      response = await fetch(`${APP_CONFIG.API_BASE_URL}${path}`, {
-        method: options.method || 'GET',
-        headers,
-        body: options.body === undefined ? undefined : JSON.stringify(options.body)
-      });
-    } catch (error) {
-      throw new Error(`SecondServe secure services are unavailable: ${error.message}`);
-    }
-
-    const responseText = response.status === 204 ? '' : await response.text();
-    let result = null;
-    if (responseText) {
+      let response;
       try {
-        result = JSON.parse(responseText);
-      } catch {
-        throw new Error('SecondServe secure services returned an invalid response.');
+        response = await fetch(`${APP_CONFIG.API_BASE_URL}${path}`, {
+          method: options.method || 'GET',
+          headers,
+          body: options.body === undefined ? undefined : JSON.stringify(options.body),
+          signal: controller.signal
+        });
+      } catch (error) {
+        if (error.name !== 'AbortError') {
+          throw new Error(`SecondServe secure services are unavailable: ${error.message}`);
+        }
+        throw error;
       }
-    }
-    if (!response.ok) {
-      const error = new Error(result?.message || `Request failed (${response.status}).`);
-      error.status = response.status;
+
+      const responseText = response.status === 204 ? '' : await response.text();
+      let result = null;
+      if (responseText) {
+        try {
+          result = JSON.parse(responseText);
+        } catch {
+          throw new Error('SecondServe secure services returned an invalid response.');
+        }
+      }
+      if (!response.ok) {
+        const error = new Error(result?.message || `Request failed (${response.status}).`);
+        error.status = response.status;
+        throw error;
+      }
+      return result;
+    } catch (error) {
+      if (error.name === 'AbortError') {
+        throw new Error('SecondServe secure services did not respond within 60 seconds. Please retry.');
+      }
       throw error;
+    } finally {
+      clearTimeout(timeoutId);
     }
-    return result;
   },
 
   login(email, password) {
@@ -65,6 +80,16 @@ const FirebaseBridge = {
   auth: null,
   ready: false,
   listening: false,
+
+  withTimeout(promise, timeoutMs, message) {
+    let timeoutId;
+    return Promise.race([
+      promise,
+      new Promise((resolve, reject) => {
+        timeoutId = setTimeout(() => reject(new Error(message)), timeoutMs);
+      })
+    ]).finally(() => clearTimeout(timeoutId));
+  },
 
   init() {
     if (this.ready) return true;
@@ -141,7 +166,11 @@ const FirebaseBridge = {
   async pullFromCloud() {
     if (!this.init()) return null;
     try {
-      const snap = await this.db.collection('secondserve_state').doc('live_db').get();
+      const snap = await this.withTimeout(
+        this.db.collection('secondserve_state').doc('live_db').get(),
+        10000,
+        'Firebase sync timed out.'
+      );
       if (snap.exists) {
         const cloudData = snap.data();
         delete cloudData.updatedAt;

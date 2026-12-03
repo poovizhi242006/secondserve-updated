@@ -1,5 +1,6 @@
 package com.secondserver.service;
 
+import com.secondserver.config.DemoMode;
 import com.secondserver.dto.SlotRequest;
 import com.secondserver.entity.AppointmentSlot;
 import com.secondserver.entity.Role;
@@ -18,12 +19,13 @@ public class SlotService {
 
     private final AppointmentSlotRepository slotRepository;
     private final UserRepository userRepository;
+    private final DemoMode demoMode;
 
     public AppointmentSlot createSlot(String businessEmail, SlotRequest request) {
         User business = userRepository.findByEmail(businessEmail)
                 .orElseThrow(() -> new IllegalArgumentException("Hospital account not found."));
         if (business.getRole() != Role.BUSINESS || !business.isActive() ||
-                !"ACTIVE".equalsIgnoreCase(business.getSubscriptionStatus())) {
+                (!demoMode.isEnabled() && !"ACTIVE".equalsIgnoreCase(business.getSubscriptionStatus()))) {
             throw new IllegalArgumentException("An active hospital subscription is required.");
         }
 

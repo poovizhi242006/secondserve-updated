@@ -1,5 +1,6 @@
 package com.secondserver.service;
 
+import com.secondserver.config.DemoMode;
 import com.secondserver.dto.*;
 import com.secondserver.entity.*;
 import com.secondserver.repository.AppointmentSlotRepository;
@@ -30,6 +31,7 @@ public class DoctorPortalService {
     private final UserRepository userRepository;
     private final DoctorInvitationRepository invitationRepository;
     private final AppointmentSlotRepository slotRepository;
+    private final DemoMode demoMode;
 
     @Transactional
     public DoctorInviteResponse inviteDoctor(String businessEmail, DoctorInviteRequest request) {
@@ -40,8 +42,8 @@ public class DoctorPortalService {
         if (userRepository.existsByEmail(email)) {
             throw new IllegalArgumentException("An account already exists for this email.");
         }
-        if (invitationRepository.existsByBusinessIdAndEmailIgnoreCaseAndStatus(
-                business.getId(), email, InvitationStatus.PENDING)) {
+        if (invitationRepository.existsByBusinessIdAndEmailIgnoreCaseAndStatusIn(
+                business.getId(), email, List.of(InvitationStatus.PENDING, InvitationStatus.APPROVED))) {
             throw new IllegalArgumentException("A pending invitation already exists for this email.");
         }
         requireAvailableSeat(business);
@@ -83,7 +85,8 @@ public class DoctorPortalService {
         DoctorInvitation invitation = invitationRepository.findById(invitationId)
                 .orElseThrow(() -> new IllegalArgumentException("Invitation not found."));
         if (!business.getId().equals(invitation.getBusinessId()) ||
-                invitation.getStatus() != InvitationStatus.PENDING) {
+                invitation.getStatus() != InvitationStatus.APPROVED ||
+                !invitation.getExpiresAt().isAfter(LocalDateTime.now())) {
             throw new IllegalArgumentException("Invitation not found.");
         }
 
@@ -113,11 +116,14 @@ public class DoctorPortalService {
         List<DoctorTeamMemberResponse> team = new ArrayList<>();
 
         for (DoctorInvitation invitation : invitationRepository.findByBusinessIdOrderByCreatedAtDesc(business.getId())) {
-            if (invitation.getStatus() == InvitationStatus.PENDING && !invitation.getExpiresAt().isAfter(now)) {
+            if ((invitation.getStatus() == InvitationStatus.PENDING ||
+                    invitation.getStatus() == InvitationStatus.APPROVED) &&
+                    !invitation.getExpiresAt().isAfter(now)) {
                 invitation.setStatus(InvitationStatus.EXPIRED);
                 invitationRepository.save(invitation);
             }
             if (invitation.getStatus() == InvitationStatus.PENDING ||
+                    invitation.getStatus() == InvitationStatus.APPROVED ||
                     invitation.getStatus() == InvitationStatus.PENDING_APPROVAL) {
                 team.add(DoctorTeamMemberResponse.builder()
                         .id(invitation.getId())
@@ -148,11 +154,23 @@ public class DoctorPortalService {
         return team;
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public List<DoctorVerificationResponse> getPendingDoctorVerifications() {
         List<DoctorVerificationResponse> pending = new ArrayList<>();
-        for (DoctorInvitation invitation :
-                invitationRepository.findByStatusOrderByCreatedAtDesc(InvitationStatus.PENDING_APPROVAL)) {
+        List<DoctorInvitation> invitations = new ArrayList<>();
+        LocalDateTime now = LocalDateTime.now();
+        for (DoctorInvitation invitation : invitationRepository.findByStatusOrderByCreatedAtDesc(InvitationStatus.PENDING)) {
+            if (!invitation.getExpiresAt().isAfter(now)) {
+                invitation.setStatus(InvitationStatus.EXPIRED);
+                invitationRepository.save(invitation);
+            } else {
+                invitations.add(invitation);
+            }
+        }
+        invitations.addAll(invitationRepository.findByStatusOrderByCreatedAtDesc(InvitationStatus.PENDING_APPROVAL));
+        invitations.sort((first, second) -> second.getCreatedAt().compareTo(first.getCreatedAt()));
+
+        for (DoctorInvitation invitation : invitations) {
             User hospital = userRepository.findById(invitation.getBusinessId()).orElse(null);
             pending.add(DoctorVerificationResponse.builder()
                     .invitationId(invitation.getId())
@@ -160,6 +178,8 @@ public class DoctorPortalService {
                     .fullName(invitation.getFullName())
                     .email(invitation.getEmail())
                     .department(invitation.getDepartment())
+                    .phone(invitation.getPhone())
+                    .licenseNumber(invitation.getLicenseNumber())
                     .businessId(invitation.getBusinessId())
                     .hospitalName(hospital == null ? "Unknown hospital" : hospital.getBusinessName())
                     .status(invitation.getStatus().name())
@@ -173,6 +193,16 @@ public class DoctorPortalService {
     public void approveDoctor(Long invitationId) {
         DoctorInvitation invitation = invitationRepository.findById(invitationId)
                 .orElseThrow(() -> new IllegalArgumentException("Doctor verification request not found."));
+        if (invitation.getStatus() == InvitationStatus.PENDING) {
+            if (!invitation.getExpiresAt().isAfter(LocalDateTime.now())) {
+                invitation.setStatus(InvitationStatus.EXPIRED);
+                invitationRepository.save(invitation);
+                throw new IllegalArgumentException("This doctor invitation has expired.");
+            }
+            invitation.setStatus(InvitationStatus.APPROVED);
+            invitationRepository.save(invitation);
+            return;
+        }
         if (invitation.getStatus() != InvitationStatus.PENDING_APPROVAL) {
             throw new IllegalArgumentException("This doctor verification request is no longer pending.");
         }
@@ -196,7 +226,9 @@ public class DoctorPortalService {
     public void rejectDoctor(Long invitationId) {
         DoctorInvitation invitation = invitationRepository.findById(invitationId)
                 .orElseThrow(() -> new IllegalArgumentException("Doctor verification request not found."));
-        if (invitation.getStatus() != InvitationStatus.PENDING_APPROVAL) {
+        if (invitation.getStatus() != InvitationStatus.PENDING &&
+                invitation.getStatus() != InvitationStatus.APPROVED &&
+                invitation.getStatus() != InvitationStatus.PENDING_APPROVAL) {
             throw new IllegalArgumentException("This doctor verification request is no longer pending.");
         }
         if (invitation.getClaimedUserId() != null) {
@@ -220,6 +252,7 @@ public class DoctorPortalService {
                 throw new IllegalArgumentException("Invitation not found.");
             }
             if (invitation.getStatus() == InvitationStatus.PENDING ||
+                    invitation.getStatus() == InvitationStatus.APPROVED ||
                     invitation.getStatus() == InvitationStatus.PENDING_APPROVAL) {
                 if (invitation.getClaimedUserId() != null) {
                     userRepository.findById(invitation.getClaimedUserId()).ifPresent(doctor -> {
@@ -334,10 +367,11 @@ public class DoctorPortalService {
             case "ENTERPRISE" -> -1;
             default -> throw new IllegalArgumentException("Choose a supported subscription plan.");
         };
-        if (request.isActive() && seats > 0) {
+        if (!demoMode.isEnabled() && request.isActive() && seats > 0) {
             long activeDoctors = userRepository.countByBusinessIdAndRoleAndActiveTrue(business.getId(), Role.DOCTOR);
             long pendingInvitations = invitationRepository.findByBusinessIdOrderByCreatedAtDesc(business.getId()).stream()
-                    .filter(invitation -> invitation.getStatus() == InvitationStatus.PENDING)
+                    .filter(invitation -> invitation.getStatus() == InvitationStatus.PENDING ||
+                            invitation.getStatus() == InvitationStatus.APPROVED)
                     .filter(invitation -> invitation.getExpiresAt().isAfter(LocalDateTime.now()))
                     .count();
             if (activeDoctors + pendingInvitations > seats) {
@@ -372,12 +406,15 @@ public class DoctorPortalService {
     }
 
     private void requireActiveSubscription(User business) {
-        if (!"ACTIVE".equalsIgnoreCase(business.getSubscriptionStatus())) {
+        if (!demoMode.isEnabled() && !"ACTIVE".equalsIgnoreCase(business.getSubscriptionStatus())) {
             throw new IllegalArgumentException("An active hospital subscription is required.");
         }
     }
 
     private void requireAvailableSeat(User business) {
+        if (demoMode.isEnabled()) {
+            return;
+        }
         int seatLimit = business.getSubscriptionDoctorSeats() == null ? 0 : business.getSubscriptionDoctorSeats();
         if (seatLimit == 0) {
             throw new IllegalArgumentException("The hospital subscription has no doctor seats.");
@@ -387,7 +424,8 @@ public class DoctorPortalService {
         }
         long activeDoctors = userRepository.countByBusinessIdAndRoleAndActiveTrue(business.getId(), Role.DOCTOR);
         long pendingInvitations = invitationRepository.findByBusinessIdOrderByCreatedAtDesc(business.getId()).stream()
-                .filter(invitation -> invitation.getStatus() == InvitationStatus.PENDING)
+                .filter(invitation -> invitation.getStatus() == InvitationStatus.PENDING ||
+                        invitation.getStatus() == InvitationStatus.APPROVED)
                 .filter(invitation -> invitation.getExpiresAt().isAfter(LocalDateTime.now()))
                 .count();
         if (activeDoctors + pendingInvitations >= seatLimit) {

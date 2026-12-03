@@ -112,7 +112,11 @@ const Auth = {
     if ((!matchedUser || matchedUser.role !== 'ADMIN') &&
         typeof FirebaseBridge !== 'undefined' && FirebaseBridge.init() && FirebaseBridge.auth) {
       try {
-        await FirebaseBridge.auth.signInWithEmailAndPassword(cleanEmail, password);
+        await FirebaseBridge.withTimeout(
+          FirebaseBridge.auth.signInWithEmailAndPassword(cleanEmail, password),
+          10000,
+          'Firebase sign-in timed out.'
+        );
         firebaseAuthenticated = true;
         await FirebaseBridge.pullFromCloud();
         latestDb = MockBackend.init();
