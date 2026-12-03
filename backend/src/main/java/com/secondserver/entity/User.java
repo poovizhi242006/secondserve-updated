@@ -36,6 +36,9 @@ public class User {
 
     private Long businessId;
     private String department;
+    @Builder.Default
+    @Column(nullable = false, columnDefinition = "BOOLEAN DEFAULT FALSE")
+    private boolean forcePasswordChange = false;
 
     private String subscriptionPlan;
     private String subscriptionStatus;

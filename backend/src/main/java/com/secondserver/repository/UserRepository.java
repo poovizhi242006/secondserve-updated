@@ -14,6 +14,7 @@ public interface UserRepository extends JpaRepository<User, Long> {
     Optional<User> findByEmail(String email);
     boolean existsByEmail(String email);
     List<User> findByBusinessIdAndRoleOrderByFullNameAsc(Long businessId, Role role);
+    List<User> findByRoleOrderByFullNameAsc(Role role);
     long countByBusinessIdAndRoleAndActiveTrue(Long businessId, Role role);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)

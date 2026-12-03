@@ -98,6 +98,28 @@
     </main>
   </div>
 
+  <dialog id="changeDoctorPasswordDialog" class="doctor-password-dialog" aria-labelledby="changeDoctorPasswordTitle">
+    <form id="changeDoctorPasswordForm" class="doctor-password-form">
+      <span class="doctor-eyebrow">SECURE YOUR ACCOUNT</span>
+      <h2 id="changeDoctorPasswordTitle">Change your temporary password</h2>
+      <p>For your protection, replace the temporary password created by the administrator.</p>
+      <div class="form-group">
+        <label for="doctorOldPassword">Current temporary password</label>
+        <input id="doctorOldPassword" class="form-control" type="password" autocomplete="current-password" minlength="8" required />
+      </div>
+      <div class="form-group">
+        <label for="doctorNewPassword">New password</label>
+        <input id="doctorNewPassword" class="form-control" type="password" autocomplete="new-password" minlength="8" maxlength="128" required />
+      </div>
+      <div class="form-group">
+        <label for="doctorConfirmPassword">Confirm new password</label>
+        <input id="doctorConfirmPassword" class="form-control" type="password" autocomplete="new-password" minlength="8" maxlength="128" required />
+      </div>
+      <div id="changeDoctorPasswordMessage" class="doctor-dashboard-error" role="alert" hidden></div>
+      <button type="submit" class="btn btn-primary" id="changeDoctorPasswordSubmit">Change password</button>
+    </form>
+  </dialog>
+
   <script src="../../js/config.js"></script>
   <script src="../../js/ui.js"></script>
   <script src="../../js/api.js"></script>

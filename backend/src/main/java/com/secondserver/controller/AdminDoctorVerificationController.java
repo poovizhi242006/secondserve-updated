@@ -1,7 +1,11 @@
 package com.secondserver.controller;
 
 import com.secondserver.dto.DoctorVerificationResponse;
+import com.secondserver.dto.DoctorAccountRequest;
+import com.secondserver.dto.DoctorAccountResponse;
 import com.secondserver.service.DoctorPortalService;
+import com.secondserver.service.AdminDoctorAccountService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -13,6 +17,24 @@ import java.util.List;
 @RequiredArgsConstructor
 public class AdminDoctorVerificationController {
     private final DoctorPortalService doctorPortalService;
+    private final AdminDoctorAccountService doctorAccountService;
+
+    @GetMapping("/accounts")
+    public List<DoctorAccountResponse> getDoctorAccounts() {
+        return doctorAccountService.listDoctorAccounts();
+    }
+
+    @PostMapping("/accounts")
+    @ResponseStatus(HttpStatus.CREATED)
+    public DoctorAccountResponse createDoctorAccount(@Valid @RequestBody DoctorAccountRequest request) {
+        return doctorAccountService.createDoctorAccount(request);
+    }
+
+    @DeleteMapping("/accounts/{doctorId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void removeDoctorAccount(@PathVariable Long doctorId) {
+        doctorAccountService.removeDoctorAccount(doctorId);
+    }
 
     @GetMapping
     public List<DoctorVerificationResponse> getPending() {

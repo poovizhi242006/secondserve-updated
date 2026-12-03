@@ -19,4 +19,5 @@ public class AuthResponse {
     private String businessName;
     private Long businessId;
     private String department;
+    private boolean forcePasswordChange;
 }

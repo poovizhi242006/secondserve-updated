@@ -25,6 +25,8 @@ To start the local backend, run `mvn spring-boot:run` from the `backend/` direct
 
 For production, set a private `JWT_SECRET` of at least 32 bytes, `SECOND_SERVE_ADMIN_EMAIL` (matching `APP_CONFIG.ADMIN_EMAIL`), and `SECOND_SERVE_ADMIN_PASSWORD` in the backend process environment. Use the same admin password as the platform admin account. Never commit these values. The configured admin is provisioned at backend startup; demo backend accounts are disabled unless `SECOND_SERVE_SEED_DEMO_DATA=true`.
 
+The configured backend admin password is authoritative at startup: changing `SECOND_SERVE_ADMIN_PASSWORD` and restarting the backend updates the provisioned admin credential. After reconnecting from the Admin Portal, the browser's local admin credential hash is synchronized to the verified password.
+
 The browser's one-time admin setup does not create the secure backend admin. For local H2 development, set `SECOND_SERVE_ADMIN_EMAIL` and `SECOND_SERVE_ADMIN_PASSWORD` to the same admin credentials before starting the backend. In PowerShell, enter the password privately when prompted:
 
 ```powershell

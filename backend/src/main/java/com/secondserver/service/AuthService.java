@@ -78,8 +78,8 @@ public class AuthService {
             User business = user.getBusinessId() == null
                     ? null
                     : userRepository.findById(user.getBusinessId()).orElse(null);
-            if (business == null || !business.isActive() ||
-                    (!demoMode.isEnabled() && !"ACTIVE".equalsIgnoreCase(business.getSubscriptionStatus()))) {
+            if (business != null && (!business.isActive() ||
+                    (!demoMode.isEnabled() && !"ACTIVE".equalsIgnoreCase(business.getSubscriptionStatus())))) {
                 throw new IllegalArgumentException("Doctor access is currently unavailable. Contact your hospital administrator.");
             }
         }
@@ -151,6 +151,7 @@ public class AuthService {
                 .businessName(businessName)
                 .businessId(user.getBusinessId())
                 .department(user.getDepartment())
+                .forcePasswordChange(user.isForcePasswordChange())
                 .build();
     }
 

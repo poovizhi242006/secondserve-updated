@@ -100,7 +100,14 @@ public class DataSeeder implements CommandLineRunner {
             return;
         }
         String normalizedEmail = adminEmail.trim().toLowerCase();
-        if (userRepo.existsByEmail(normalizedEmail)) {
+        User configuredAdmin = userRepo.findByEmail(normalizedEmail).orElse(null);
+        if (configuredAdmin != null) {
+            if (configuredAdmin.getRole() == Role.ADMIN &&
+                    (configuredAdmin.getPasswordHash() == null ||
+                            !passwordEncoder.matches(adminPassword, configuredAdmin.getPasswordHash()))) {
+                configuredAdmin.setPasswordHash(passwordEncoder.encode(adminPassword));
+                userRepo.save(configuredAdmin);
+            }
             return;
         }
         userRepo.save(User.builder()

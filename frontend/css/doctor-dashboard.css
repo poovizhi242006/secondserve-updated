@@ -56,3 +56,32 @@
     align-items: flex-start;
   }
 }
+@media (min-width: 1px) {
+  .doctor-password-dialog {
+    width: min(520px, calc(100% - 32px));
+    border: 0;
+    border-radius: 20px;
+    padding: 0;
+    color: var(--color-navy);
+    box-shadow: 0 24px 80px rgba(35, 19, 28, 0.28);
+  }
+
+  .doctor-password-dialog::backdrop {
+    background: rgba(35, 19, 28, 0.62);
+    backdrop-filter: blur(4px);
+  }
+
+  .doctor-password-form {
+    display: grid;
+    gap: 16px;
+    padding: 28px;
+  }
+
+  .doctor-password-form h2 {
+    margin: 0;
+  }
+
+  .doctor-password-form p {
+    margin: -8px 0 4px;
+  }
+}

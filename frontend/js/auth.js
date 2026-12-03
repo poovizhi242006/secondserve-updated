@@ -248,6 +248,7 @@ const Auth = {
       businessId: backendAuth.businessId || null,
       businessName: backendAuth.businessName || '',
       department: backendAuth.department || '',
+      forcePasswordChange: Boolean(backendAuth.forcePasswordChange),
       status: 'ACTIVE'
     };
     this.saveSession(user, backendAuth.token);
@@ -296,6 +297,19 @@ const Auth = {
       return { ok: false, message: 'That email is already used by another account.' };
     }
 
+    let backendAuth;
+    try {
+      backendAuth = await BackendApi.login(email, password);
+    } catch (error) {
+      return {
+        ok: false,
+        message: `Secure administrator access could not be established: ${error.message}`
+      };
+    }
+    if (backendAuth.role !== 'ADMIN') {
+      return { ok: false, message: 'The secure backend account is not a platform administrator.' };
+    }
+
     const admin = {
       id: Date.now(),
       fullName,
@@ -311,7 +325,7 @@ const Auth = {
     await MockBackend.save(latestDb);
 
     const sessionUser = { id: admin.id, fullName, email, role: 'ADMIN', status: 'ACTIVE' };
-    this.saveSession(sessionUser);
+    this.saveSession(sessionUser, backendAuth.token);
     return { ok: true, user: sessionUser, redirectUrl: this.getPortalUrl('ADMIN') };
   },
 

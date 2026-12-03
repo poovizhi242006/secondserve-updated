@@ -15,8 +15,9 @@ const BackendApi = {
       : (options.token || Auth.getBackendToken());
     if (token) headers.Authorization = `Bearer ${token}`;
 
+    const timeoutMs = options.timeoutMs || 25000;
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 60000);
+    const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
     try {
       let response;
       try {
@@ -50,7 +51,7 @@ const BackendApi = {
       return result;
     } catch (error) {
       if (error.name === 'AbortError') {
-        throw new Error('SecondServe secure services did not respond within 60 seconds. Please retry.');
+        throw new Error(`SecondServe secure services did not respond within ${Math.ceil(timeoutMs / 1000)} seconds. Check that the backend is running and try again.`);
       }
       throw error;
     } finally {
@@ -62,6 +63,7 @@ const BackendApi = {
     return this.request('/auth/login', {
       method: 'POST',
       token: false,
+      timeoutMs: 25000,
       body: { email, password }
     });
   },

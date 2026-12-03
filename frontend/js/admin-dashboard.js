@@ -28,6 +28,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (page === 'admin-reports') renderAdminReports(db);
     if (page === 'admin-subscriptions') renderAdminSubscriptions(db);
     if (page === 'admin-revenue-reports') renderAdminRevenueReports(db);
+    if (page === 'admin-doctors') loadAdminDoctorAccounts();
   };
   renderPage(db);
   if (page === 'admin-businesses') {
@@ -919,7 +920,172 @@ function renderAdminBusinesses(db) {
 }
 
 /* ==========================================================================
-   3. CUSTOMER DIRECTORY & MODERATION
+   3. PLATFORM-OWNED DOCTOR ACCOUNTS
+   ========================================================================== */
+let adminDoctorAccountsLoading = false;
+
+async function loadAdminDoctorAccounts() {
+  const body = document.getElementById('adminDoctorAccountsBody');
+  const form = document.getElementById('doctorAccountForm');
+  const recoveryForm = document.getElementById('adminSessionRecoveryForm');
+  if (!body || !form || !recoveryForm || adminDoctorAccountsLoading) return;
+  adminDoctorAccountsLoading = true;
+  const adminUser = Auth.getCurrentUser('ADMIN');
+  const createButton = document.getElementById('doctorAccountSubmit');
+
+  function showSessionRecovery(message = '') {
+    recoveryForm.hidden = false;
+    createButton.disabled = true;
+    body.innerHTML = `<tr><td colspan="5" class="empty-state">${UI.escapeHtml(message || 'Reconnect your secure admin session to view doctor accounts.')}</td></tr>`;
+  }
+
+  if (!Auth.getBackendToken('ADMIN')) showSessionRecovery();
+
+  async function renderDoctorAccounts() {
+    if (!Auth.getBackendToken('ADMIN')) {
+      showSessionRecovery();
+      return;
+    }
+    try {
+      const accounts = await BackendApi.request('/admin/doctor-verifications/accounts');
+      body.innerHTML = accounts.length
+        ? accounts.map((doctor) => `
+          <tr>
+            <td><strong>${UI.escapeHtml(doctor.fullName)}</strong></td>
+            <td>${UI.escapeHtml(doctor.email)}</td>
+            <td>${UI.escapeHtml(doctor.department || 'Not assigned')}</td>
+            <td>
+              <span class="badge ${doctor.active ? 'badge-lime' : 'badge-neutral'}">${doctor.active ? 'ACTIVE' : 'REMOVED'}</span>
+              ${doctor.active && doctor.forcePasswordChange ? '<span class="badge badge-coral" style="margin-left:6px">PASSWORD CHANGE PENDING</span>' : ''}
+            </td>
+            <td>
+              ${doctor.active
+                ? `<button type="button" class="btn btn-coral btn-sm" data-remove-doctor="${doctor.id}">Remove access</button>`
+                : ''}
+            </td>
+          </tr>
+        `).join('')
+        : '<tr><td colspan="5" class="empty-state">No doctor accounts have been created yet.</td></tr>';
+
+      body.querySelectorAll('[data-remove-doctor]').forEach((button) => {
+        button.addEventListener('click', async () => {
+          const doctorId = Number(button.dataset.removeDoctor);
+          if (!window.confirm('Remove this doctor email from Doctor Portal access?')) return;
+          button.disabled = true;
+          try {
+            await BackendApi.request(`/admin/doctor-verifications/accounts/${doctorId}`, { method: 'DELETE' });
+            UI.showToast('Doctor account removed.');
+            await renderDoctorAccounts();
+          } catch (error) {
+            button.disabled = false;
+            UI.showToast(`Could not remove doctor account: ${error.message}`, 'error');
+          }
+        });
+      });
+    } catch (error) {
+      const message = error.status === 403
+        ? 'Your secure admin session is missing or expired. Sign out, sign in again, and retry. If it persists, deploy the latest backend.'
+        : error.status === 404
+          ? 'The doctor-account API is not available on the server yet. Deploy the latest backend and retry.'
+        : `Doctor accounts could not be loaded: ${error.message}`;
+      if (error.status === 403) {
+        showSessionRecovery(message);
+      } else {
+        body.innerHTML = `<tr><td colspan="5" class="empty-state">${UI.escapeHtml(message)}</td></tr>`;
+      }
+      UI.showToast(message, 'error');
+    }
+  }
+
+  if (!recoveryForm.dataset.bound) {
+    recoveryForm.dataset.bound = 'true';
+    recoveryForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const passwordInput = document.getElementById('adminSessionPassword');
+      const message = document.getElementById('adminSessionRecoveryMessage');
+      const submit = document.getElementById('adminSessionRecoverySubmit');
+      message.hidden = true;
+      submit.disabled = true;
+      submit.textContent = 'Verifying admin access...';
+      try {
+        const password = passwordInput.value;
+        const backendAuth = await BackendApi.login(adminUser.email, password);
+        if (backendAuth.role !== 'ADMIN' ||
+            backendAuth.email.toLowerCase() !== adminUser.email.toLowerCase()) {
+          throw new Error('The secure account does not match this platform administrator.');
+        }
+        const localState = MockBackend.init();
+        const localAdmin = localState.users.find((item) =>
+          item.id === localState.adminUserId && item.role === 'ADMIN'
+        );
+        if (!localAdmin) {
+          throw new Error('The local administrator record could not be found.');
+        }
+        const passwordRecord = await hashAdminPassword(password);
+        localAdmin.passwordHash = passwordRecord.hash;
+        localAdmin.passwordSalt = passwordRecord.salt;
+        const cloudSaved = await MockBackend.save(localState);
+        if (!cloudSaved) {
+          UI.showToast('Admin access was reconnected, but the local admin credential did not sync to Firebase.', 'error');
+        }
+        Auth.saveSession({ ...adminUser, backendUserId: backendAuth.userId }, backendAuth.token);
+        passwordInput.value = '';
+        recoveryForm.hidden = true;
+        createButton.disabled = false;
+        await renderDoctorAccounts();
+      } catch (error) {
+        message.textContent = error.status === 401
+          ? 'The backend does not recognize this password. Update SECOND_SERVE_ADMIN_PASSWORD on the backend, restart it, then retry with that password.'
+          : error.message;
+        message.hidden = false;
+      } finally {
+        submit.disabled = false;
+        submit.textContent = 'Reconnect admin access';
+      }
+    });
+  }
+
+  if (!form.dataset.bound) {
+    form.dataset.bound = 'true';
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const submit = document.getElementById('doctorAccountSubmit');
+      submit.disabled = true;
+      submit.textContent = 'Creating account...';
+      try {
+        await BackendApi.request('/admin/doctor-verifications/accounts', {
+          method: 'POST',
+          body: {
+            fullName: document.getElementById('doctorAccountName').value,
+            email: document.getElementById('doctorAccountEmail').value,
+            department: document.getElementById('doctorAccountDepartment').value,
+            temporaryPassword: document.getElementById('doctorAccountPassword').value
+          }
+        });
+        form.reset();
+        UI.showToast('Doctor account created. Share the temporary password securely.');
+        await renderDoctorAccounts();
+      } catch (error) {
+        const message = error.status === 403
+          ? 'Your secure admin session is missing or expired. Sign out, sign in again, and retry. If it persists, deploy the latest backend.'
+          : error.status === 404
+            ? 'The doctor-account API is not available on the server yet. Deploy the latest backend and retry.'
+          : `Could not create doctor account: ${error.message}`;
+        if (error.status === 403) showSessionRecovery(message);
+        UI.showToast(message, 'error');
+      } finally {
+        submit.disabled = false;
+        submit.textContent = 'Create doctor account';
+      }
+    });
+  }
+
+  await renderDoctorAccounts();
+  adminDoctorAccountsLoading = false;
+}
+
+/* ==========================================================================
+   4. CUSTOMER DIRECTORY & MODERATION
    ========================================================================== */
 function renderAdminUsers(db) {
   const tbody = document.getElementById('adminUsersBody');

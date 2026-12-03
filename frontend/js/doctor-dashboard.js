@@ -18,6 +18,45 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   document.getElementById('doctorLogoutBtn').addEventListener('click', () => Auth.logout());
   document.getElementById('doctorRefreshBtn').addEventListener('click', loadAppointments);
+  const passwordDialog = document.getElementById('changeDoctorPasswordDialog');
+  const passwordForm = document.getElementById('changeDoctorPasswordForm');
+
+  if (user.forcePasswordChange && passwordDialog) {
+    passwordDialog.showModal();
+  }
+
+  passwordForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const oldPassword = document.getElementById('doctorOldPassword').value;
+    const newPassword = document.getElementById('doctorNewPassword').value;
+    const confirmation = document.getElementById('doctorConfirmPassword').value;
+    const message = document.getElementById('changeDoctorPasswordMessage');
+    const submit = document.getElementById('changeDoctorPasswordSubmit');
+    message.hidden = true;
+    if (newPassword !== confirmation) {
+      message.textContent = 'The new passwords do not match.';
+      message.hidden = false;
+      return;
+    }
+    submit.disabled = true;
+    submit.textContent = 'Changing password...';
+    try {
+      await BackendApi.request('/doctor/change-password', {
+        method: 'POST',
+        body: { oldPassword, newPassword }
+      });
+      user.forcePasswordChange = false;
+      Auth.updateCurrentUser(user);
+      passwordDialog.close();
+      UI.showToast('Password changed successfully.');
+    } catch (error) {
+      message.textContent = error.message;
+      message.hidden = false;
+    } finally {
+      submit.disabled = false;
+      submit.textContent = 'Change password';
+    }
+  });
 
   async function loadAppointments() {
     errorBox.hidden = true;

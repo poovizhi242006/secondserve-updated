@@ -19,7 +19,7 @@ secondserve:
   seed-demo-data: ${SECOND_SERVE_SEED_DEMO_DATA:false}
   admin:
     email: ${SECOND_SERVE_ADMIN_EMAIL:admin@secondserve.com}
-    password: ${SECOND_SERVE_ADMIN_PASSWORD:poo9843372803}
+    password: ${SECOND_SERVE_ADMIN_PASSWORD:}
 
 razorpay:
   key-id: ${RAZORPAY_KEY_ID:}

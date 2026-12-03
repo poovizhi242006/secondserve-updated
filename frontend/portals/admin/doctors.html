@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Doctor Accounts — SecondServe Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../css/variables.css" />
+  <link rel="stylesheet" href="../../css/reset.css" />
+  <link rel="stylesheet" href="../../css/components.css" />
+  <link rel="stylesheet" href="../../css/dashboard.css" />
+  <link rel="stylesheet" href="../../css/admin.css" />
+</head>
+<body data-page="admin-doctors">
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div>
+        <a href="../../index.html" class="brand-logo"><span class="brand-mark">+</span><span>SecondServe</span></a>
+        <nav class="sidebar-nav" aria-label="Platform administration">
+          <span class="sidebar-label">Platform Admin</span>
+          <a href="dashboard.html" class="nav-item"><span>Platform Telemetry</span></a>
+          <a href="businesses.html" class="nav-item"><span>Business Verification</span></a>
+          <a href="users.html" class="nav-item"><span>Customer Directory</span></a>
+          <a href="doctors.html" class="nav-item is-active" aria-current="page"><span>Doctor Accounts</span></a>
+        </nav>
+      </div>
+      <div class="sidebar-footer">
+        <div class="user-chip"><div class="user-avatar">AD</div><div class="user-meta"><strong id="adminUserName">Administrator</strong><span>Platform administration</span></div></div>
+        <button type="button" class="btn-logout" id="logoutBtn">Sign Out</button>
+      </div>
+    </aside>
+
+    <main class="main-workspace">
+      <div class="page-header">
+        <div><span class="admin-eyebrow">SECURE PROVIDER ACCESS</span><h1>Doctor accounts</h1><p>Create approved doctor credentials and revoke access when needed.</p></div>
+      </div>
+
+      <section class="panel-card" style="margin-bottom:24px">
+        <div class="panel-header"><div><h2>Create doctor account</h2><p>The doctor must change this temporary password on first sign-in.</p></div></div>
+        <form id="adminSessionRecoveryForm" class="admin-expense-form" hidden style="margin-bottom:20px">
+          <div>
+            <strong>Reconnect secure admin access</strong>
+            <p>Your current admin session needs to be verified with the secure server before managing doctor accounts.</p>
+          </div>
+          <div class="expense-input-row">
+            <div><label for="adminSessionPassword">Admin password</label><input id="adminSessionPassword" class="form-control" type="password" autocomplete="current-password" required /></div>
+          </div>
+          <div id="adminSessionRecoveryMessage" role="alert" hidden></div>
+          <button type="submit" class="btn btn-primary" id="adminSessionRecoverySubmit">Reconnect admin access</button>
+        </form>
+        <form id="doctorAccountForm" class="admin-expense-form">
+          <div class="expense-input-row">
+            <div><label for="doctorAccountName">Doctor name</label><input id="doctorAccountName" class="form-control" type="text" maxlength="120" required /></div>
+            <div><label for="doctorAccountEmail">Doctor email</label><input id="doctorAccountEmail" class="form-control" type="email" maxlength="160" required /></div>
+          </div>
+          <div class="expense-input-row">
+            <div><label for="doctorAccountDepartment">Department</label><input id="doctorAccountDepartment" class="form-control" type="text" maxlength="120" placeholder="Cardiology" /></div>
+            <div><label for="doctorAccountPassword">Temporary password</label><input id="doctorAccountPassword" class="form-control" type="password" minlength="8" maxlength="128" autocomplete="new-password" required /></div>
+          </div>
+          <button type="submit" class="btn btn-lime" id="doctorAccountSubmit">Create doctor account</button>
+        </form>
+      </section>
+
+      <section class="panel-card">
+        <div class="panel-header"><div><h2>Authorized doctor emails</h2><p>These accounts are the only doctor identities approved by the platform administrator.</p></div></div>
+        <div class="table-responsive">
+          <table class="data-table"><thead><tr><th>Doctor</th><th>Email</th><th>Department</th><th>Status</th><th>Action</th></tr></thead><tbody id="adminDoctorAccountsBody"><tr><td colspan="5" class="empty-state">Loading doctor accounts...</td></tr></tbody></table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../../js/config.js"></script>
+  <script src="../../js/ui.js"></script>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/auth.js"></script>
+  <script src="../../js/admin-dashboard.js"></script>
+</body>
+</html>
