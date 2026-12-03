@@ -1352,6 +1352,7 @@ body[data-page="customer-dashboard"] .dashboard-appointment-downloads {
   width: min(100% - 32px, 560px);
   max-width: none;
   max-height: min(88vh, 760px);
+  margin: auto;
   padding: 0;
   overflow: visible;
   border: 0;

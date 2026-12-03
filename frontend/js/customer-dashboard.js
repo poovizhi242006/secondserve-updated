@@ -70,7 +70,6 @@ function renderCustomerDashboard(db, user) {
   document.getElementById('welcomeCustomerTitle').textContent = `Welcome back, ${user.fullName.split(' ')[0]}`;
 
   const myBookings = db.bookings.filter((b) => b.customerId === user.id);
-  const confirmedBookings = myBookings.filter((b) => b.status === 'CONFIRMED');
   const activeBookings = myBookings.filter(
     (booking) => booking.status === 'CONFIRMED' || booking.status === 'PENDING_CONFIRMATION'
   );
@@ -87,7 +86,7 @@ function renderCustomerDashboard(db, user) {
 
   renderUrgentOffersBanner(db, user, activeOffers);
   renderBookingConfirmations(db, user);
-  renderAppointmentDownloadPanel(db, user, confirmedBookings, 'dashboardAppointmentDownloadList');
+  renderAppointmentDownloadPanel(db, user, activeBookings, 'dashboardAppointmentDownloadList');
   renderCustomerNotifications(db, user, 'customerDashboardNotificationsList', 5, false);
   renderUpcomingPreview(db, activeBookings);
   renderActiveWaitlistCards(db, myWaitlist);
@@ -1254,17 +1253,20 @@ function renderAppointmentDownloadPanel(db, user, bookings, containerId = 'appoi
   const container = document.getElementById(containerId);
   if (!container) return;
 
-  const confirmedBookings = bookings.filter((booking) => booking.status === 'CONFIRMED');
-  if (confirmedBookings.length === 0) {
-    container.innerHTML = '<p class="empty-state">Confirmed appointment PDFs will appear here when you have a booking.</p>';
+  const activeBookings = bookings.filter(
+    (booking) => booking.status === 'CONFIRMED' || booking.status === 'PENDING_CONFIRMATION'
+  );
+  if (activeBookings.length === 0) {
+    container.innerHTML = '<p class="empty-state">Your appointments will appear here. A confirmation PDF is available after your provider confirms a booking.</p>';
     return;
   }
 
-  container.innerHTML = confirmedBookings
+  container.innerHTML = activeBookings
     .map((booking) => {
       const slot = db.slots.find((item) => item.id === booking.slotId);
       const business = db.businesses.find((item) => item.id === booking.businessId);
       const service = db.services.find((item) => item.id === booking.serviceId);
+      const isConfirmed = booking.status === 'CONFIRMED';
       const doctor = business
         ? db.users.find((item) => item.id === business.ownerUserId || item.id === business.ownerId)
         : null;
@@ -1280,9 +1282,9 @@ function renderAppointmentDownloadPanel(db, user, bookings, containerId = 'appoi
             <span>${UI.escapeHtml(doctor?.fullName || business?.name || 'Provider')} · ${UI.escapeHtml(business?.name || 'Clinic')}</span>
             <small>${UI.escapeHtml(appointmentDate)} · Booking #${UI.escapeHtml(booking.id)}</small>
           </div>
-          <button type="button" class="btn btn-primary btn-sm" data-download-appointment="${UI.escapeHtml(booking.id)}">
-            Download PDF
-          </button>
+          ${isConfirmed
+            ? `<button type="button" class="btn btn-primary btn-sm" data-download-appointment="${UI.escapeHtml(booking.id)}">Download PDF</button>`
+            : '<span class="badge badge-coral">Awaiting provider confirmation</span>'}
         </article>
       `;
     })
