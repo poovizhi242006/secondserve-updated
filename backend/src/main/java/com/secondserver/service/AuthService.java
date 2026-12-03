@@ -111,16 +111,18 @@ public class AuthService {
         User doctor = userRepository.save(User.builder()
                 .fullName(invitation.getFullName())
                 .email(invitation.getEmail())
+                .phone(invitation.getPhone())
                 .passwordHash(passwordEncoder.encode(request.getPassword()))
                 .role(Role.DOCTOR)
                 .businessId(business.getId())
                 .businessName(business.getBusinessName())
                 .department(invitation.getDepartment())
-                .verified(true)
-                .active(true)
+                .licenseNumber(invitation.getLicenseNumber())
+                .verified(false)
+                .active(false)
                 .build());
 
-        invitation.setStatus(InvitationStatus.ACCEPTED);
+        invitation.setStatus(InvitationStatus.PENDING_APPROVAL);
         invitation.setClaimedUserId(doctor.getId());
         invitationRepository.save(invitation);
 

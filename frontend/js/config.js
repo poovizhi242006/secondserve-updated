@@ -16,6 +16,8 @@ const APP_CONFIG = {
     TOKEN: 'secondserve_token',
     BACKEND_TOKEN: 'secondserve_backend_token',
     USER: 'secondserve_user',
+    ROLE_SESSION_PREFIX: 'secondserve_session_',
+    ACTIVE_ROLE: 'secondserve_active_role',
     DB_STATE: 'secondserve_db_state'
   }
 };

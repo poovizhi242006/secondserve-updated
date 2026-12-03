@@ -34,11 +34,14 @@
 .business-empty { padding: 26px 18px; text-align: center; color: var(--color-text-secondary); font-size: .84rem; }
 .business-empty strong { display: block; margin-bottom: 5px; color: var(--color-navy); font-size: .94rem; }
 .availability-days { display: grid; gap: 9px; margin-top: 16px; }
-.availability-day { display: grid; grid-template-columns: 90px 24px minmax(100px,1fr) minmax(100px,1fr); align-items: center; gap: 12px; padding: 11px 13px; border: 1px solid var(--color-border); border-radius: 12px; background: #FFFFFF; }
+.availability-day { display: grid; grid-template-columns: 90px 62px minmax(100px,1fr) minmax(100px,1fr); align-items: center; gap: 12px; padding: 11px 13px; border: 1px solid var(--color-border); border-radius: 12px; background: #FFFFFF; }
+.availability-day-header { padding: 0 13px 2px; border: 0; background: transparent; color: var(--color-text-muted); font: 700 .66rem var(--font-mono); letter-spacing: .04em; text-transform: uppercase; }
+.availability-day-header span:nth-child(2) { text-align: center; }
 .availability-day label { margin: 0; color: var(--color-text-secondary); font-size: .8rem; font-weight: 600; }
-.availability-day input[type="checkbox"] { width: 17px; height: 17px; accent-color: #B8335A; }
-.availability-day input[type="time"] { min-width: 0; padding: 8px; border: 1px solid var(--color-border); border-radius: 9px; color: var(--color-text-primary); font: 500 .78rem var(--font-sans); }
+.availability-day input[type="checkbox"] { width: 17px; height: 17px; justify-self: center; accent-color: #B8335A; }
+.availability-day select { width: 100%; min-width: 0; padding: 8px; border: 1px solid var(--color-border); border-radius: 9px; background: #FFFFFF; color: var(--color-text-primary); font: 500 .78rem var(--font-sans); }
 .availability-day input:disabled { opacity: .5; }
+.availability-day select:disabled { opacity: .5; }
 .feedback-list, .support-ticket-list { display: grid; gap: 12px; }
 .feedback-card, .support-ticket-card { padding: 18px; border: 1px solid var(--color-border); border-radius: 16px; background: #FFFFFF; }
 .feedback-card-header, .support-ticket-header { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
@@ -55,6 +58,7 @@
 @media(max-width:720px) {
   .business-tool-kpis, .business-tool-form-grid { grid-template-columns: 1fr; }
   .business-tool-hero { align-items: flex-start; flex-direction: column; padding: 21px; }
-  .availability-day { grid-template-columns: 1fr 24px 1fr 1fr; gap: 7px; padding: 9px; }
+  .availability-day { grid-template-columns: minmax(64px,.85fr) 50px minmax(0,1fr) minmax(0,1fr); gap: 7px; padding: 9px; }
+  .availability-day-header { padding: 0 9px 2px; font-size: .56rem; letter-spacing: 0; }
   .feedback-reply-form { align-items: stretch; flex-direction: column; }
 }

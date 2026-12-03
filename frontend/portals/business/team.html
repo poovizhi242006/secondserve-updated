@@ -96,8 +96,16 @@
               <input id="doctorInviteEmail" name="doctorEmail" class="form-control" type="email" autocomplete="email" maxlength="254" required />
             </div>
             <div class="form-group">
+              <label for="doctorInvitePhone">Contact number</label>
+              <input id="doctorInvitePhone" name="doctorPhone" class="form-control" type="tel" autocomplete="tel" maxlength="30" placeholder="+91 98765 43210" required />
+            </div>
+            <div class="form-group">
               <label for="doctorInviteDepartment">Department or specialty</label>
               <input id="doctorInviteDepartment" name="department" class="form-control" type="text" maxlength="100" placeholder="e.g. Cardiology" required />
+            </div>
+            <div class="form-group">
+              <label for="doctorInviteLicense">Medical registration number <span>(optional)</span></label>
+              <input id="doctorInviteLicense" name="doctorLicense" class="form-control" type="text" maxlength="100" />
             </div>
             <button type="submit" class="btn btn-primary">Create secure invitation</button>
           </form>

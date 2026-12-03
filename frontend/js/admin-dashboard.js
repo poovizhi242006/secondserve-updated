@@ -30,6 +30,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (page === 'admin-revenue-reports') renderAdminRevenueReports(db);
   };
   renderPage(db);
+  if (page === 'admin-businesses') {
+    await loadDoctorVerificationQueue();
+  }
 
   window.addEventListener('storage', (event) => {
     if (event.key !== APP_CONFIG.STORAGE_KEYS.DB_STATE || !event.newValue) return;
@@ -146,6 +149,7 @@ function renderAdminSubscriptions(db) {
                 </select>
                 <button type="button" class="btn btn-lime btn-sm" data-subscription-save="${business.id}" style="margin-top:8px;">Assign &amp; Activate</button>
                 ${isActive ? `<button type="button" class="btn btn-outline btn-sm" data-subscription-revoke="${business.id}" style="margin-left:6px;">Revoke</button>` : ''}
+                <div class="subscription-row-message" data-subscription-message="${business.id}" role="status" aria-live="polite" hidden></div>
               </td>
             </tr>
           `;
@@ -163,9 +167,10 @@ function renderAdminSubscriptions(db) {
           user.id === business.ownerUserId || user.id === business.ownerId
         );
         if (!owner) {
-          UI.showToast('The hospital owner account is missing; subscription access was not changed.', 'error');
+          setSubscriptionRowMessage(body, id, 'The hospital owner account is missing; subscription access was not changed.');
           return;
         }
+        setSubscriptionRowMessage(body, id, '');
         button.disabled = true;
         try {
           await BackendApi.request('/admin/subscriptions', {
@@ -174,7 +179,10 @@ function renderAdminSubscriptions(db) {
           });
         } catch (error) {
           button.disabled = false;
-          UI.showToast(`Secure subscription update failed: ${error.message}`, 'error');
+          const message = error.message === 'Hospital account not found.'
+            ? 'Secure hospital account not found. Ask the hospital owner to sign in to the Business Portal once with the registered email, then retry.'
+            : `Subscription activation failed: ${error.message}`;
+          setSubscriptionRowMessage(body, id, message);
           return;
         }
         business.subscriptionPlan = plan;
@@ -197,9 +205,10 @@ function renderAdminSubscriptions(db) {
           user.id === business.ownerUserId || user.id === business.ownerId
         );
         if (!owner) {
-          UI.showToast('The hospital owner account is missing; subscription access was not changed.', 'error');
+          setSubscriptionRowMessage(body, id, 'The hospital owner account is missing; subscription access was not changed.');
           return;
         }
+        setSubscriptionRowMessage(body, id, '');
         button.disabled = true;
         try {
           await BackendApi.request('/admin/subscriptions', {
@@ -212,7 +221,7 @@ function renderAdminSubscriptions(db) {
           });
         } catch (error) {
           button.disabled = false;
-          UI.showToast(`Secure subscription revocation failed: ${error.message}`, 'error');
+          setSubscriptionRowMessage(body, id, `Subscription revocation failed: ${error.message}`);
           return;
         }
         business.subscriptionStatus = 'REVOKED';
@@ -223,6 +232,16 @@ function renderAdminSubscriptions(db) {
         renderAdminSubscriptions(MockBackend.init());
       });
     });
+}
+
+function setSubscriptionRowMessage(container, businessId, message) {
+  const status = container.querySelector(`[data-subscription-message="${businessId}"]`);
+  if (!status) {
+    if (message) UI.showToast(message, 'error');
+    return;
+  }
+  status.textContent = message;
+  status.hidden = !message;
 }
 
 /* ==========================================================================
@@ -715,6 +734,67 @@ function renderExpenseList(db) {
 /* ==========================================================================
    2. BUSINESS VERIFICATION & ACCOUNT MANAGEMENT
    ========================================================================== */
+async function loadDoctorVerificationQueue() {
+  const body = document.getElementById('adminDoctorVerificationBody');
+  if (!body) return;
+  try {
+    const pending = await BackendApi.request('/admin/doctor-verifications');
+    body.innerHTML = pending.length
+      ? pending.map((doctor) => `
+        <tr>
+          <td><strong>${UI.escapeHtml(doctor.fullName)}</strong><small class="hospital-team-email">${UI.escapeHtml(doctor.email)}</small></td>
+          <td>${UI.escapeHtml(doctor.hospitalName || 'Hospital')}</td>
+          <td>${UI.escapeHtml(doctor.department || 'Not specified')}</td>
+          <td><span class="badge badge-coral">PENDING APPROVAL</span></td>
+          <td>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-lime btn-sm" data-approve-doctor="${doctor.invitationId}">Accept Doctor</button>
+              <button type="button" class="btn btn-coral btn-sm" data-reject-doctor="${doctor.invitationId}">Reject Doctor</button>
+            </div>
+          </td>
+        </tr>
+      `).join('')
+      : '<tr><td colspan="5" class="empty-state">No doctors are waiting for platform approval.</td></tr>';
+
+    body.querySelectorAll('[data-approve-doctor]').forEach((button) => {
+      button.addEventListener('click', async () => {
+        if (!window.confirm('Accept this doctor and grant hospital portal access?')) return;
+        button.disabled = true;
+        try {
+          await BackendApi.request(`/admin/doctor-verifications/${encodeURIComponent(button.dataset.approveDoctor)}/approve`, {
+            method: 'POST'
+          });
+          UI.showToast('Doctor accepted and activated.');
+          await loadDoctorVerificationQueue();
+        } catch (error) {
+          button.disabled = false;
+          UI.showToast(`Could not approve doctor: ${error.message}`, 'error');
+        }
+      });
+    });
+
+    body.querySelectorAll('[data-reject-doctor]').forEach((button) => {
+      button.addEventListener('click', async () => {
+        if (!window.confirm('Reject this doctor and deactivate the activated account?')) return;
+        button.disabled = true;
+        try {
+          await BackendApi.request(`/admin/doctor-verifications/${encodeURIComponent(button.dataset.rejectDoctor)}/reject`, {
+            method: 'POST'
+          });
+          UI.showToast('Doctor verification rejected.');
+          await loadDoctorVerificationQueue();
+        } catch (error) {
+          button.disabled = false;
+          UI.showToast(`Could not reject doctor: ${error.message}`, 'error');
+        }
+      });
+    });
+  } catch (error) {
+    body.innerHTML = '<tr><td colspan="5" class="empty-state">Doctor verification requests could not be loaded.</td></tr>';
+    UI.showToast(`Could not load doctor verification requests: ${error.message}`, 'error');
+  }
+}
+
 function renderAdminBusinesses(db) {
   const tbody = document.getElementById('adminBusinessesBody');
   if (!tbody) return;

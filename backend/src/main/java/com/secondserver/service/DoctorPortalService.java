@@ -55,6 +55,8 @@ public class DoctorPortalService {
                 .fullName(request.getFullName().trim())
                 .email(email)
                 .department(request.getDepartment().trim())
+                .phone(request.getPhone() == null ? null : request.getPhone().trim())
+                .licenseNumber(request.getLicenseNumber() == null ? null : request.getLicenseNumber().trim())
                 .tokenHash(hashToken(rawToken))
                 .status(InvitationStatus.PENDING)
                 .createdAt(now)
@@ -66,6 +68,8 @@ public class DoctorPortalService {
                 .fullName(invitation.getFullName())
                 .email(invitation.getEmail())
                 .department(invitation.getDepartment())
+                .phone(invitation.getPhone())
+                .licenseNumber(invitation.getLicenseNumber())
                 .status(invitation.getStatus().name())
                 .activationToken(rawToken)
                 .expiresAt(invitation.getExpiresAt())
@@ -94,6 +98,8 @@ public class DoctorPortalService {
                 .fullName(invitation.getFullName())
                 .email(invitation.getEmail())
                 .department(invitation.getDepartment())
+                .phone(invitation.getPhone())
+                .licenseNumber(invitation.getLicenseNumber())
                 .status(invitation.getStatus().name())
                 .activationToken(rawToken)
                 .expiresAt(invitation.getExpiresAt())
@@ -111,13 +117,16 @@ public class DoctorPortalService {
                 invitation.setStatus(InvitationStatus.EXPIRED);
                 invitationRepository.save(invitation);
             }
-            if (invitation.getStatus() == InvitationStatus.PENDING) {
+            if (invitation.getStatus() == InvitationStatus.PENDING ||
+                    invitation.getStatus() == InvitationStatus.PENDING_APPROVAL) {
                 team.add(DoctorTeamMemberResponse.builder()
                         .id(invitation.getId())
                         .kind("INVITATION")
                         .fullName(invitation.getFullName())
                         .email(invitation.getEmail())
                         .department(invitation.getDepartment())
+                        .phone(invitation.getPhone())
+                        .licenseNumber(invitation.getLicenseNumber())
                         .status(invitation.getStatus().name())
                         .createdAt(invitation.getCreatedAt())
                         .build());
@@ -131,10 +140,74 @@ public class DoctorPortalService {
                     .fullName(doctor.getFullName())
                     .email(doctor.getEmail())
                     .department(doctor.getDepartment())
+                    .phone(doctor.getPhone())
+                    .licenseNumber(doctor.getLicenseNumber())
                     .status(doctor.isActive() ? "ACTIVE" : "REVOKED")
                     .build());
         }
         return team;
+    }
+
+    @Transactional(readOnly = true)
+    public List<DoctorVerificationResponse> getPendingDoctorVerifications() {
+        List<DoctorVerificationResponse> pending = new ArrayList<>();
+        for (DoctorInvitation invitation :
+                invitationRepository.findByStatusOrderByCreatedAtDesc(InvitationStatus.PENDING_APPROVAL)) {
+            User hospital = userRepository.findById(invitation.getBusinessId()).orElse(null);
+            pending.add(DoctorVerificationResponse.builder()
+                    .invitationId(invitation.getId())
+                    .doctorId(invitation.getClaimedUserId())
+                    .fullName(invitation.getFullName())
+                    .email(invitation.getEmail())
+                    .department(invitation.getDepartment())
+                    .businessId(invitation.getBusinessId())
+                    .hospitalName(hospital == null ? "Unknown hospital" : hospital.getBusinessName())
+                    .status(invitation.getStatus().name())
+                    .createdAt(invitation.getCreatedAt())
+                    .build());
+        }
+        return pending;
+    }
+
+    @Transactional
+    public void approveDoctor(Long invitationId) {
+        DoctorInvitation invitation = invitationRepository.findById(invitationId)
+                .orElseThrow(() -> new IllegalArgumentException("Doctor verification request not found."));
+        if (invitation.getStatus() != InvitationStatus.PENDING_APPROVAL) {
+            throw new IllegalArgumentException("This doctor verification request is no longer pending.");
+        }
+        if (invitation.getClaimedUserId() == null) {
+            throw new IllegalArgumentException("The doctor account has not been activated.");
+        }
+        User business = lockBusiness(userRepository.findById(invitation.getBusinessId())
+                .orElseThrow(() -> new IllegalArgumentException("The hospital could not be found.")));
+        requireActiveSubscription(business);
+        requireAvailableSeat(business);
+        User doctor = userRepository.findById(invitation.getClaimedUserId())
+                .orElseThrow(() -> new IllegalArgumentException("The doctor account could not be found."));
+        doctor.setVerified(true);
+        doctor.setActive(true);
+        userRepository.save(doctor);
+        invitation.setStatus(InvitationStatus.ACCEPTED);
+        invitationRepository.save(invitation);
+    }
+
+    @Transactional
+    public void rejectDoctor(Long invitationId) {
+        DoctorInvitation invitation = invitationRepository.findById(invitationId)
+                .orElseThrow(() -> new IllegalArgumentException("Doctor verification request not found."));
+        if (invitation.getStatus() != InvitationStatus.PENDING_APPROVAL) {
+            throw new IllegalArgumentException("This doctor verification request is no longer pending.");
+        }
+        if (invitation.getClaimedUserId() != null) {
+            userRepository.findById(invitation.getClaimedUserId()).ifPresent(doctor -> {
+                doctor.setVerified(false);
+                doctor.setActive(false);
+                userRepository.save(doctor);
+            });
+        }
+        invitation.setStatus(InvitationStatus.REJECTED);
+        invitationRepository.save(invitation);
     }
 
     @Transactional
@@ -146,7 +219,15 @@ public class DoctorPortalService {
             if (!invitation.getBusinessId().equals(business.getId())) {
                 throw new IllegalArgumentException("Invitation not found.");
             }
-            if (invitation.getStatus() == InvitationStatus.PENDING) {
+            if (invitation.getStatus() == InvitationStatus.PENDING ||
+                    invitation.getStatus() == InvitationStatus.PENDING_APPROVAL) {
+                if (invitation.getClaimedUserId() != null) {
+                    userRepository.findById(invitation.getClaimedUserId()).ifPresent(doctor -> {
+                        doctor.setActive(false);
+                        doctor.setVerified(false);
+                        userRepository.save(doctor);
+                    });
+                }
                 invitation.setStatus(InvitationStatus.REVOKED);
                 invitationRepository.save(invitation);
             }
@@ -173,6 +254,9 @@ public class DoctorPortalService {
                 .orElseThrow(() -> new IllegalArgumentException("Doctor not found."));
         if (doctor.getRole() != Role.DOCTOR || !business.getId().equals(doctor.getBusinessId())) {
             throw new IllegalArgumentException("Doctor not found.");
+        }
+        if (!doctor.isVerified()) {
+            throw new IllegalArgumentException("Doctor access must be approved by the platform administrator.");
         }
         if (!doctor.isActive()) {
             requireAvailableSeat(business);

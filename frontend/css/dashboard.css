@@ -927,6 +927,18 @@ body[data-page="admin-reports"] .page-header::before { content: "PLATFORM ADMIN 
   font-size: 0.84rem;
 }
 
+.confirmation-availability-link {
+  display: inline-block;
+  margin-top: 8px;
+  color: #F5A9C1;
+  font-size: .78rem;
+  font-weight: 700;
+}
+
+.confirmation-availability-link:hover {
+  color: #FFFFFF;
+}
+
 .confirmation-history-link {
   margin-left: auto;
   padding: 10px 14px;
@@ -1585,6 +1597,176 @@ body[data-page="customer-dashboard"] .dashboard-appointment-downloads {
 
   .checkout-fields .form-group:last-child {
     grid-column: auto;
+  }
+}
+
+.doctor-availability-search-panel {
+  margin-bottom: 18px;
+}
+
+.doctor-availability-search-panel .form-group {
+  margin: 0;
+}
+
+.doctor-availability-search-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.doctor-availability-search-footer p {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: .78rem;
+}
+
+.doctor-availability-roster-notice {
+  padding: 13px 16px;
+  margin-bottom: 14px;
+  border: 1px solid rgba(184, 51, 90, .22);
+  border-left: 4px solid var(--color-coral);
+  border-radius: 12px;
+  background: #FFF8FA;
+  color: var(--color-text-secondary);
+  font-size: .8rem;
+}
+
+.doctor-availability-roster-notice[hidden] {
+  display: none;
+}
+
+.customer-doctor-directory {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 14px;
+}
+
+.customer-doctor-directory-empty {
+  padding: 22px;
+  border: 1px dashed rgba(184, 51, 90, .28);
+  border-radius: 16px;
+  background: #FFF8FA;
+}
+
+.customer-doctor-directory-empty strong {
+  color: var(--color-navy);
+  font-family: var(--font-display);
+}
+
+.customer-doctor-directory-empty p {
+  margin: 6px 0 0;
+  color: var(--color-text-secondary);
+  font-size: .82rem;
+}
+
+.customer-doctor-directory-card {
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  background: linear-gradient(145deg, #FFFFFF 0%, #FFF8FA 100%);
+}
+
+.customer-doctor-directory-card header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.customer-doctor-directory-card header strong,
+.customer-doctor-directory-card header span:not(.badge) {
+  display: block;
+}
+
+.customer-doctor-directory-card header strong {
+  color: var(--color-navy);
+  font-family: var(--font-display);
+}
+
+.customer-doctor-directory-card .doctor-directory-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: #54233F;
+  font-size: 1.08rem;
+  font-weight: 800;
+  letter-spacing: -.035em;
+}
+
+.customer-doctor-directory-card .doctor-directory-name::before {
+  width: 4px;
+  height: 22px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #F2759A, #B8335A);
+  content: "";
+}
+
+.customer-doctor-directory-card header span:not(.badge) {
+  margin-top: 4px;
+  color: var(--color-text-secondary);
+  font-size: .76rem;
+}
+
+.customer-doctor-directory-card .badge {
+  flex-shrink: 0;
+  font-size: .58rem;
+}
+
+.customer-doctor-directory-meta {
+  padding: 10px 16px 0;
+  margin: 0;
+  color: var(--color-coral);
+  font-size: .76rem;
+  font-weight: 700;
+}
+
+.customer-doctor-directory-card ul {
+  display: grid;
+  gap: 0;
+  padding: 6px 16px;
+  margin: 0;
+  list-style: none;
+}
+
+.customer-doctor-directory-card li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(184, 51, 90, .08);
+  color: var(--color-text-secondary);
+  font-size: .78rem;
+}
+
+.customer-doctor-directory-card li:last-child {
+  border-bottom: 0;
+}
+
+.customer-doctor-directory-card li strong {
+  color: var(--color-navy);
+  font-weight: 600;
+  text-align: right;
+}
+
+.customer-doctor-directory-card > small {
+  display: block;
+  padding: 0 16px 14px;
+  color: var(--color-text-muted);
+  font-size: .68rem;
+}
+
+@media (max-width: 600px) {
+  .doctor-availability-search-footer {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .customer-doctor-directory-card header {
+    flex-direction: column;
   }
 }
 

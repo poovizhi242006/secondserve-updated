@@ -33,9 +33,68 @@ async function hashAdminPassword(password, salt) {
 }
 
 const Auth = {
-  getCurrentUser() {
-    const raw = localStorage.getItem(APP_CONFIG.STORAGE_KEYS.USER);
+  getRoleSessionKey(role) {
+    return `${APP_CONFIG.STORAGE_KEYS.ROLE_SESSION_PREFIX}${role}`;
+  },
+
+  getStoredSession(role) {
+    if (!role) return null;
+    const raw = localStorage.getItem(this.getRoleSessionKey(role));
     return raw ? JSON.parse(raw) : null;
+  },
+
+  saveSession(user, backendToken = null) {
+    const sessionUser = { ...user };
+    delete sessionUser.password;
+    delete sessionUser.passwordHash;
+    delete sessionUser.passwordSalt;
+    localStorage.setItem(this.getRoleSessionKey(sessionUser.role), JSON.stringify({
+      user: sessionUser,
+      backendToken
+    }));
+    sessionStorage.setItem(APP_CONFIG.STORAGE_KEYS.ACTIVE_ROLE, sessionUser.role);
+  },
+
+  migrateLegacySession() {
+    const rawUser = localStorage.getItem(APP_CONFIG.STORAGE_KEYS.USER);
+    if (!rawUser) {
+      localStorage.removeItem(APP_CONFIG.STORAGE_KEYS.TOKEN);
+      localStorage.removeItem(APP_CONFIG.STORAGE_KEYS.BACKEND_TOKEN);
+      return;
+    }
+
+    const user = JSON.parse(rawUser);
+    if (user.role && !this.getStoredSession(user.role)) {
+      this.saveSession(user, localStorage.getItem(APP_CONFIG.STORAGE_KEYS.BACKEND_TOKEN));
+    }
+    localStorage.removeItem(APP_CONFIG.STORAGE_KEYS.TOKEN);
+    localStorage.removeItem(APP_CONFIG.STORAGE_KEYS.BACKEND_TOKEN);
+    localStorage.removeItem(APP_CONFIG.STORAGE_KEYS.USER);
+  },
+
+  getCurrentUser(expectedRole = null) {
+    this.migrateLegacySession();
+    if (expectedRole) {
+      const expectedSession = this.getStoredSession(expectedRole);
+      if (expectedSession?.user) {
+        sessionStorage.setItem(APP_CONFIG.STORAGE_KEYS.ACTIVE_ROLE, expectedRole);
+        return expectedSession.user;
+      }
+    }
+
+    const activeRole = sessionStorage.getItem(APP_CONFIG.STORAGE_KEYS.ACTIVE_ROLE);
+    const activeSession = this.getStoredSession(activeRole);
+    return activeSession?.user || null;
+  },
+
+  getBackendToken(role = sessionStorage.getItem(APP_CONFIG.STORAGE_KEYS.ACTIVE_ROLE)) {
+    return this.getStoredSession(role)?.backendToken || null;
+  },
+
+  updateCurrentUser(user) {
+    const existing = this.getStoredSession(user.role);
+    if (!existing) throw new Error('The signed-in session could not be found.');
+    this.saveSession(user, existing.backendToken);
   },
 
   async login(email, password, expectedRole = null) {
@@ -153,15 +212,8 @@ const Auth = {
     delete sessionUser.password;
     delete sessionUser.passwordHash;
     delete sessionUser.passwordSalt;
-    if (backendAuth) {
-      sessionUser.backendUserId = backendAuth.userId;
-      localStorage.setItem(APP_CONFIG.STORAGE_KEYS.BACKEND_TOKEN, backendAuth.token);
-      localStorage.setItem(APP_CONFIG.STORAGE_KEYS.TOKEN, backendAuth.token);
-    } else {
-      localStorage.removeItem(APP_CONFIG.STORAGE_KEYS.BACKEND_TOKEN);
-      localStorage.setItem(APP_CONFIG.STORAGE_KEYS.TOKEN, `mock-jwt-${sessionUser.role}-${Date.now()}`);
-    }
-    localStorage.setItem(APP_CONFIG.STORAGE_KEYS.USER, JSON.stringify(sessionUser));
+    if (backendAuth) sessionUser.backendUserId = backendAuth.userId;
+    this.saveSession(sessionUser, backendAuth?.token || null);
 
     return { ok: true, user: sessionUser, redirectUrl: this.getPortalUrl(sessionUser.role) };
   },
@@ -194,9 +246,7 @@ const Auth = {
       department: backendAuth.department || '',
       status: 'ACTIVE'
     };
-    localStorage.setItem(APP_CONFIG.STORAGE_KEYS.BACKEND_TOKEN, backendAuth.token);
-    localStorage.setItem(APP_CONFIG.STORAGE_KEYS.TOKEN, backendAuth.token);
-    localStorage.setItem(APP_CONFIG.STORAGE_KEYS.USER, JSON.stringify(user));
+    this.saveSession(user, backendAuth.token);
     return { ok: true, user, redirectUrl: this.getPortalUrl(user.role) };
   },
 
@@ -257,8 +307,7 @@ const Auth = {
     await MockBackend.save(latestDb);
 
     const sessionUser = { id: admin.id, fullName, email, role: 'ADMIN', status: 'ACTIVE' };
-    localStorage.setItem(APP_CONFIG.STORAGE_KEYS.TOKEN, `mock-jwt-ADMIN-${Date.now()}`);
-    localStorage.setItem(APP_CONFIG.STORAGE_KEYS.USER, JSON.stringify(sessionUser));
+    this.saveSession(sessionUser);
     return { ok: true, user: sessionUser, redirectUrl: this.getPortalUrl('ADMIN') };
   },
 
@@ -364,8 +413,7 @@ const Auth = {
         return { ok: false, message: 'This account has been suspended by an administrator.' };
       }
 
-      localStorage.setItem(APP_CONFIG.STORAGE_KEYS.TOKEN, `firebase-google-${user.role}-${Date.now()}`);
-      localStorage.setItem(APP_CONFIG.STORAGE_KEYS.USER, JSON.stringify(user));
+      this.saveSession(user);
 
       return { ok: true, user, redirectUrl: this.getPortalUrl(user.role) };
     } catch (err) {
@@ -463,14 +511,7 @@ const Auth = {
 
     const sessionUser = { ...newUser };
     delete sessionUser.password;
-    if (backendAuth) {
-      localStorage.setItem(APP_CONFIG.STORAGE_KEYS.BACKEND_TOKEN, backendAuth.token);
-      localStorage.setItem(APP_CONFIG.STORAGE_KEYS.TOKEN, backendAuth.token);
-    } else {
-      localStorage.removeItem(APP_CONFIG.STORAGE_KEYS.BACKEND_TOKEN);
-      localStorage.setItem(APP_CONFIG.STORAGE_KEYS.TOKEN, `mock-jwt-${newUser.role}-${Date.now()}`);
-    }
-    localStorage.setItem(APP_CONFIG.STORAGE_KEYS.USER, JSON.stringify(sessionUser));
+    this.saveSession(sessionUser, backendAuth?.token || null);
 
     return { ok: true, user: sessionUser, redirectUrl: this.getPortalUrl(newUser.role) };
   },
@@ -493,7 +534,7 @@ const Auth = {
   },
 
   requireRole(expectedRole) {
-    const user = this.getCurrentUser();
+    const user = this.getCurrentUser(expectedRole);
     if (!user) {
       window.location.href = this.getLoginUrl(expectedRole);
       return null;
@@ -506,9 +547,8 @@ const Auth = {
       const db = MockBackend.init();
       const adminCount = db.users.filter((item) => item.role === 'ADMIN').length;
       if (adminCount !== 1 || db.adminUserId !== user.id) {
-        localStorage.removeItem(APP_CONFIG.STORAGE_KEYS.TOKEN);
-        localStorage.removeItem(APP_CONFIG.STORAGE_KEYS.BACKEND_TOKEN);
-        localStorage.removeItem(APP_CONFIG.STORAGE_KEYS.USER);
+        localStorage.removeItem(this.getRoleSessionKey('ADMIN'));
+        sessionStorage.removeItem(APP_CONFIG.STORAGE_KEYS.ACTIVE_ROLE);
         window.location.href = this.getLoginUrl('ADMIN');
         return null;
       }
@@ -521,8 +561,8 @@ const Auth = {
     if (typeof FirebaseBridge !== 'undefined' && FirebaseBridge.auth) {
       FirebaseBridge.auth.signOut().catch(() => {});
     }
-    localStorage.removeItem(APP_CONFIG.STORAGE_KEYS.TOKEN);
-    localStorage.removeItem(APP_CONFIG.STORAGE_KEYS.USER);
+    if (user?.role) localStorage.removeItem(this.getRoleSessionKey(user.role));
+    sessionStorage.removeItem(APP_CONFIG.STORAGE_KEYS.ACTIVE_ROLE);
     window.location.href = this.getLoginUrl(user?.role);
   }
 };

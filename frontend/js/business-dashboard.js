@@ -199,6 +199,33 @@ const AVAILABILITY_DAYS = [
   ['SAT', 'Saturday'],
   ['SUN', 'Sunday']
 ];
+const AVAILABILITY_TIME_STEP_MINUTES = 15;
+
+function formatAvailabilityTime(value) {
+  const [hours, minutes] = String(value).split(':').map(Number);
+  if (!Number.isInteger(hours) || !Number.isInteger(minutes) || hours > 23 || minutes > 59) {
+    return '9:00 AM';
+  }
+  const period = hours >= 12 ? 'PM' : 'AM';
+  return `${hours % 12 || 12}:${String(minutes).padStart(2, '0')} ${period}`;
+}
+
+function renderAvailabilityTimeOptions(selectedTime) {
+  const options = [];
+  let hasSelectedTime = false;
+  for (let minutes = 0; minutes < 24 * 60; minutes += AVAILABILITY_TIME_STEP_MINUTES) {
+    const hours = Math.floor(minutes / 60);
+    const minute = minutes % 60;
+    const value = `${String(hours).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
+    const selected = value === selectedTime;
+    if (selected) hasSelectedTime = true;
+    options.push(`<option value="${value}"${selected ? ' selected' : ''}>${formatAvailabilityTime(value)}</option>`);
+  }
+  if (selectedTime && !hasSelectedTime && /^\d{2}:\d{2}$/.test(selectedTime)) {
+    options.unshift(`<option value="${UI.escapeHtml(selectedTime)}" selected>${UI.escapeHtml(formatAvailabilityTime(selectedTime))}</option>`);
+  }
+  return options.join('');
+}
 
 function renderBusinessAppointmentsPage(db, business) {
   if (!business) return;
@@ -429,15 +456,20 @@ function renderDoctorAvailabilityPage(db, business) {
   const drawAvailability = () => {
     const saved = readSchedule();
     const days = saved?.days || {};
-    daysContainer.innerHTML = AVAILABILITY_DAYS.map(([code, label], index) => {
-      const day = days[code] || { enabled: index < 5, start: '09:00', end: '17:00' };
+    daysContainer.innerHTML = `
+      <div class="availability-day availability-day-header" aria-hidden="true">
+        <span>Day</span><span>Open</span><span>Start time · IST</span><span>End time · IST</span>
+      </div>
+      ${AVAILABILITY_DAYS.map(([code, label], index) => {
+      const day = days[code] || { enabled: index < 5, start: '09:00', end: '16:00' };
       return `<div class="availability-day">
         <label for="available-${code}">${label}</label>
         <input id="available-${code}" type="checkbox" data-availability-enabled="${code}" ${day.enabled ? 'checked' : ''} aria-label="${label} available" />
-        <input type="time" data-availability-start="${code}" value="${UI.escapeHtml(day.start || '09:00')}" ${day.enabled ? '' : 'disabled'} aria-label="${label} start time" />
-        <input type="time" data-availability-end="${code}" value="${UI.escapeHtml(day.end || '17:00')}" ${day.enabled ? '' : 'disabled'} aria-label="${label} end time" />
+        <select data-availability-start="${code}" ${day.enabled ? '' : 'disabled'} aria-label="${label} start time">${renderAvailabilityTimeOptions(day.start || '09:00')}</select>
+        <select data-availability-end="${code}" ${day.enabled ? '' : 'disabled'} aria-label="${label} end time">${renderAvailabilityTimeOptions(day.end || '16:00')}</select>
       </div>`;
-    }).join('');
+    }).join('')}
+    `;
     daysContainer.querySelectorAll('[data-availability-enabled]').forEach((checkbox) => {
       checkbox.addEventListener('change', () => {
         daysContainer.querySelector(`[data-availability-start="${checkbox.dataset.availabilityEnabled}"]`).disabled = !checkbox.checked;
@@ -454,7 +486,7 @@ function renderDoctorAvailabilityPage(db, business) {
       ? blockedDates.map((item) => `<div class="support-ticket-card"><div class="support-ticket-header"><strong>${UI.escapeHtml(item.date)}</strong><button type="button" class="btn btn-outline btn-sm" data-remove-blocked-date="${UI.escapeHtml(item.date)}">Remove</button></div><small>${UI.escapeHtml(item.note || 'Unavailable')}</small></div>`).join('')
       : '<div class="business-empty">No blocked dates added.</div>';
   };
-  const saveSchedule = async (mutate) => {
+  const saveSchedule = async (mutate, publishAvailability) => {
     const latestDb = MockBackend.init();
     const targetBusiness = latestDb.businesses.find((item) => item.id === business.id);
     if (!targetBusiness) {
@@ -464,9 +496,36 @@ function renderDoctorAvailabilityPage(db, business) {
     if (!targetBusiness.doctorAvailability) targetBusiness.doctorAvailability = {};
     const key = availabilityScheduleKey(doctorSelect.value);
     const schedule = targetBusiness.doctorAvailability[key] || { days: {}, blockedDates: [] };
+    const selectedDoctor = roster.find((member) => member.id === doctorSelect.value);
+    if (publishAvailability) {
+      schedule.doctorId = selectedDoctor ? String(selectedDoctor.serverId || selectedDoctor.id) : null;
+      schedule.doctorName = selectedDoctor ? selectedDoctor.name : targetBusiness.name;
+      schedule.department = selectedDoctor ? selectedDoctor.department : 'Clinic hours';
+      schedule.isHospitalWide = !selectedDoctor;
+      schedule.doctors = selectedDoctor
+        ? [{
+          id: String(selectedDoctor.serverId || selectedDoctor.id),
+          name: selectedDoctor.name,
+          department: selectedDoctor.department
+        }]
+        : roster.map((member) => ({
+          id: String(member.serverId || member.id),
+          name: member.name,
+          department: member.department
+        }));
+      schedule.timeZone = 'Asia/Kolkata';
+      schedule.updatedAt = new Date().toISOString();
+    }
     mutate(schedule);
     targetBusiness.doctorAvailability[key] = schedule;
-    await persistBusinessPanelData(latestDb, 'Availability settings saved.');
+    const saveMessage = !publishAvailability
+      ? 'Availability settings saved.'
+      : selectedDoctor
+        ? `${selectedDoctor.name}'s availability published.`
+        : roster.length
+          ? `Hospital-wide hours published for ${roster.length} active doctors.`
+          : 'Hospital-wide hours saved. No active doctors are available to show by name.';
+    await persistBusinessPanelData(latestDb, saveMessage);
     renderDoctorAvailabilityPage(latestDb, targetBusiness);
   };
 
@@ -493,7 +552,7 @@ function renderDoctorAvailabilityPage(db, business) {
         UI.showToast('For each available day, the end time must be after the start time.', 'error');
         return;
       }
-      await saveSchedule((schedule) => { schedule.days = days; });
+      await saveSchedule((schedule) => { schedule.days = days; }, true);
     });
   }
   if (!leaveForm.dataset.bound) {
@@ -712,7 +771,7 @@ function readLegacyHospitalTeam(businessId) {
 }
 
 function readHospitalTeam(businessId) {
-  if (!localStorage.getItem(APP_CONFIG.STORAGE_KEYS.BACKEND_TOKEN)) return [];
+  if (!Auth.getBackendToken('BUSINESS')) return [];
   const savedTeam = sessionStorage.getItem(getHospitalTeamCacheKey(businessId));
   if (!savedTeam) return [];
   try {
@@ -732,7 +791,7 @@ function saveHospitalTeam(businessId, team) {
 
 async function refreshHospitalTeamFromBackend(business) {
   if (!business) return;
-  if (!localStorage.getItem(APP_CONFIG.STORAGE_KEYS.BACKEND_TOKEN)) {
+  if (!Auth.getBackendToken('BUSINESS')) {
     throw new Error('Sign in through the secure hospital portal to load doctor access.');
   }
   const response = await BackendApi.request('/business/team');
@@ -744,6 +803,8 @@ async function refreshHospitalTeamFromBackend(business) {
     name: member.fullName,
     email: member.email,
     department: member.department,
+    phone: member.phone,
+    licenseNumber: member.licenseNumber,
     status: member.status,
     businessId: business.id,
     createdAt: member.createdAt
@@ -752,7 +813,7 @@ async function refreshHospitalTeamFromBackend(business) {
 }
 
 async function syncHospitalAppointmentsToBackend(db, business) {
-  if (!business || !localStorage.getItem(APP_CONFIG.STORAGE_KEYS.BACKEND_TOKEN)) return;
+  if (!business || !Auth.getBackendToken('BUSINESS')) return;
   const latestBookings = new Map();
   db.bookings
     .filter((booking) =>
@@ -833,7 +894,9 @@ function renderHospitalDashboardPage(db, business) {
   }
 
   const activeTeam = team ? team.filter((member) => member.status === 'ACTIVE') : [];
-  const pendingInvites = team ? team.filter((member) => member.status === 'INVITED' || member.status === 'PENDING') : [];
+  const pendingInvites = team ? team.filter((member) =>
+    member.status === 'INVITED' || member.status === 'PENDING' || member.status === 'PENDING_APPROVAL'
+  ) : [];
   const activeServices = db.services.filter((service) => service.businessId === business.id);
   const activeWaitlists = db.waitlist.filter(
     (entry) => entry.businessId === business.id && (entry.status === 'WAITING' || entry.status === 'OFFERED')
@@ -980,7 +1043,9 @@ function renderHospitalTeamPage(business) {
   if (!form || !teamBody || !teamCount) return;
 
   const activeTeamCount = team.filter((member) => member.status === 'ACTIVE').length;
-  const pendingInviteCount = team.filter((member) => member.status === 'PENDING' || member.status === 'INVITED').length;
+  const pendingInviteCount = team.filter((member) =>
+    member.status === 'PENDING' || member.status === 'INVITED' || member.status === 'PENDING_APPROVAL'
+  ).length;
   const seatLimit = business.subscriptionStatus === 'ACTIVE'
     ? Number(business.subscriptionDoctorSeats ?? (business.subscriptionPlan === 'ENTERPRISE' ? -1 : business.subscriptionPlan === 'PRO' ? 10 : 1))
     : 0;
@@ -993,11 +1058,11 @@ function renderHospitalTeamPage(business) {
         <tr>
           <td><strong>${UI.escapeHtml(member.name)}</strong><small class="hospital-team-email">${UI.escapeHtml(member.email)}</small></td>
           <td>${UI.escapeHtml(member.department)}</td>
-          <td><span class="badge ${member.status === 'ACTIVE' ? 'badge-lime' : member.status === 'REVOKED' ? 'badge-neutral' : 'badge-coral'}">${member.status === 'ACTIVE' ? 'ACTIVE' : member.status === 'REVOKED' ? 'ACCESS REVOKED' : 'INVITATION PENDING'}</span></td>
+          <td><span class="badge ${member.status === 'ACTIVE' ? 'badge-lime' : member.status === 'REVOKED' ? 'badge-neutral' : 'badge-coral'}">${member.status === 'ACTIVE' ? 'ACTIVE' : member.status === 'REVOKED' ? 'ACCESS REVOKED' : member.status === 'PENDING_APPROVAL' ? 'PLATFORM APPROVAL PENDING' : 'INVITATION PENDING'}</span></td>
           <td>
             <div class="hospital-team-actions">
               ${member.kind === 'INVITATION' && member.status === 'PENDING' ? `<button type="button" class="btn btn-outline hospital-team-action" data-team-link="${UI.escapeHtml(member.serverId || member.id)}">Get activation link</button>` : ''}
-              ${(member.status === 'ACTIVE' || (member.kind === 'INVITATION' && member.status === 'PENDING')) ? `<button type="button" class="btn btn-outline hospital-team-action" data-team-remove="${UI.escapeHtml(member.kind)}:${UI.escapeHtml(member.serverId || member.id)}">${member.status === 'ACTIVE' ? 'Revoke access' : 'Revoke invite'}</button>` : ''}
+              ${(member.status === 'ACTIVE' || (member.kind === 'INVITATION' && (member.status === 'PENDING' || member.status === 'PENDING_APPROVAL'))) ? `<button type="button" class="btn btn-outline hospital-team-action" data-team-remove="${UI.escapeHtml(member.kind)}:${UI.escapeHtml(member.serverId || member.id)}">${member.status === 'ACTIVE' ? 'Revoke access' : 'Revoke invite'}</button>` : ''}
               ${member.kind === 'DOCTOR' && member.status === 'REVOKED' ? `<button type="button" class="btn btn-outline hospital-team-action" data-team-restore="${UI.escapeHtml(member.serverId || member.id)}">Restore access</button>` : ''}
             </div>
           </td>
@@ -1018,7 +1083,9 @@ function renderHospitalTeamPage(business) {
       event.preventDefault();
       const name = document.getElementById('doctorInviteName').value.trim();
       const email = document.getElementById('doctorInviteEmail').value.trim().toLowerCase();
+      const phone = document.getElementById('doctorInvitePhone').value.trim();
       const department = document.getElementById('doctorInviteDepartment').value.trim();
+      const licenseNumber = document.getElementById('doctorInviteLicense').value.trim();
       const latestTeam = readHospitalTeam(business.id);
       if (latestTeam.some((member) => member.email.toLowerCase() === email)) {
         UI.showToast('This email already has a team invitation.', 'error');
@@ -1029,7 +1096,7 @@ function renderHospitalTeamPage(business) {
       try {
         const invitation = await BackendApi.request('/business/team/invitations', {
           method: 'POST',
-          body: { fullName: name, email, department }
+          body: { fullName: name, email, phone, department, licenseNumber }
         });
         showDoctorInvitationLink(invitation.fullName, invitation.activationToken, shareOutput);
         await refreshHospitalTeamFromBackend(business);
@@ -1445,6 +1512,11 @@ function renderSchedulePage(db, business) {
       }
       const availability = business.doctorAvailability || {};
       const doctorSchedule = availability[availabilityScheduleKey(doctorId)] || availability.HOSPITAL;
+      const assignedDoctor = doctorId
+        ? readHospitalTeam(business.id).find((member) =>
+          member.status === 'ACTIVE' && String(member.serverId || member.id) === String(doctorId)
+        )
+        : null;
       const weekDayCodes = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
       const dayCode = weekDayCodes[new Date(`${slotDate}T12:00:00`).getDay()];
       const daySchedule = doctorSchedule && doctorSchedule.days && doctorSchedule.days[dayCode];
@@ -1466,6 +1538,13 @@ function renderSchedulePage(db, business) {
         businessId: business.id,
         serviceId,
         doctorId: doctorId || null,
+        doctorDetails: assignedDoctor ? {
+          fullName: assignedDoctor.name,
+          email: assignedDoctor.email,
+          phone: assignedDoctor.phone,
+          department: assignedDoctor.department,
+          licenseNumber: assignedDoctor.licenseNumber
+        } : null,
         slotDate,
         startTime,
         endTime,
@@ -1995,17 +2074,192 @@ function renderWaitlistPage(db, business) {
           .map((o) => {
             const customer = db.users.find((u) => u.id === o.customerId);
             const slot = db.slots.find((s) => s.id === o.slotId);
+            const service = db.services.find((s) => s.id === o.serviceId);
+            const waitlist = db.waitlist.find((w) => w.id === o.waitlistId);
+            const booking = db.bookings.find((b) =>
+              b.recoveryOfferId === o.id || (b.slotId === o.slotId && b.customerId === o.customerId)
+            );
+            const patientDetails = booking?.patientDetails || customer || {};
+            const patientEmail = patientDetails.email || customer?.email || 'Not provided';
+            const patientPhone = patientDetails.phone || customer?.phone || 'Not provided';
+            const isAwaitingDoctorResponse = o.status === 'ACCEPTED' && booking &&
+              (booking.status === 'PENDING_CONFIRMATION' ||
+                (booking.status === 'CONFIRMED' && booking.recovered && !booking.providerConfirmedAt));
+            const isDoctorRejected = booking?.status === 'DECLINED';
+            const responseStatus = isAwaitingDoctorResponse
+              ? 'AWAITING DOCTOR RESPONSE'
+              : isDoctorRejected
+                ? 'DOCTOR REJECTED'
+                : booking?.status === 'CONFIRMED'
+                  ? 'CONFIRMED'
+                  : o.status;
             return `
               <tr>
                 <td><strong>${UI.escapeHtml(customer?.fullName || 'Customer')}</strong></td>
                 <td class="mono-num">${slot ? `${slot.slotDate} · ${slot.startTime}` : '—'}</td>
-                <td><span class="badge ${o.status === 'ACCEPTED' ? 'badge-lime' : 'badge-coral'}">${o.status}</span></td>
+                <td>
+                  <strong>${UI.escapeHtml(patientDetails.fullName || customer?.fullName || 'Patient')}</strong>
+                  <small class="hospital-team-email">${UI.escapeHtml(patientEmail)}</small>
+                  <small class="hospital-team-email">${UI.escapeHtml(patientPhone)}</small>
+                </td>
+                <td>
+                  <strong>${UI.escapeHtml(service?.name || 'Treatment')}</strong>
+                  <small class="hospital-team-email">${waitlist?.preferredDate ? `Preferred: ${UI.escapeHtml(waitlist.preferredDate)} · ${UI.escapeHtml(waitlist.timeStart || '')}-${UI.escapeHtml(waitlist.timeEnd || '')}` : 'Accepted recovery slot'}</small>
+                  ${slot ? `<small class="hospital-team-email">${UI.escapeHtml(slot.slotDate)} · ${UI.escapeHtml(slot.startTime)}${slot.endTime ? `-${UI.escapeHtml(slot.endTime)}` : ''}</small>` : ''}
+                </td>
+                <td><span class="badge ${isAwaitingDoctorResponse || isDoctorRejected ? 'badge-coral' : booking?.status === 'CONFIRMED' ? 'badge-lime' : 'badge-neutral'}">${responseStatus}</span></td>
                 <td class="mono-num">${o.status === 'PENDING' ? UI.formatCountdown(o.expiresAt) : 'Completed'}</td>
+                <td>
+                  ${o.status === 'ACCEPTED' ? `
+                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                      <button type="button" class="btn btn-outline btn-sm" data-view-patient-pdf="${o.id}" title="View patient and treatment PDF" aria-label="View patient and treatment PDF">
+                        <span aria-hidden="true">PDF</span> View
+                      </button>
+                      ${isAwaitingDoctorResponse ? `
+                        <button type="button" class="btn btn-lime btn-sm" data-accept-patient-response="${o.id}">Accept</button>
+                        <button type="button" class="btn btn-coral btn-sm" data-reject-patient-response="${o.id}">Reject</button>
+                      ` : `<span class="badge ${isDoctorRejected ? 'badge-neutral' : 'badge-lime'}">${isDoctorRejected ? 'REJECTED' : 'DECIDED'}</span>`}
+                    </div>
+                  ` : '<span style="color:var(--color-text-muted);font-size:12px;">No action</span>'}
+                </td>
               </tr>
             `;
           })
           .join('')
-      : '<tr><td colspan="4" class="empty-state">No recovery offers dispatched yet.</td></tr>';
+      : '<tr><td colspan="7" class="empty-state">No recovery offers dispatched yet.</td></tr>';
+
+    offersBody.querySelectorAll('[data-view-patient-pdf]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const offerId = Number(button.dataset.viewPatientPdf);
+        const offer = db.offers.find((item) => item.id === offerId);
+        if (!offer) return;
+        const patient = db.users.find((item) => item.id === offer.customerId);
+        const slot = db.slots.find((item) => item.id === offer.slotId);
+        const service = db.services.find((item) => item.id === offer.serviceId);
+        const waitlist = db.waitlist.find((item) => item.id === offer.waitlistId);
+        const booking = db.bookings.find((item) =>
+          item.recoveryOfferId === offer.id || (item.slotId === offer.slotId && item.customerId === offer.customerId)
+        );
+        const details = booking?.patientDetails || patient || {};
+        UI.openPdf({
+          reference: `SS-${offer.id}`,
+          patientName: details.fullName || patient?.fullName || 'Not provided',
+          email: details.email || patient?.email || 'Not provided',
+          phone: details.phone || patient?.phone || 'Not provided',
+          serviceName: service?.name || 'Not provided',
+          preferredDate: waitlist?.preferredDate || 'Not specified',
+          preferredTime: waitlist?.timeStart && waitlist?.timeEnd
+            ? `${waitlist.timeStart} - ${waitlist.timeEnd}`
+            : 'Not specified',
+          appointmentDate: slot?.slotDate || 'Not provided',
+          appointmentTime: slot
+            ? `${slot.startTime || ''}${slot.endTime ? ` - ${slot.endTime}` : ''}`
+            : 'Not provided',
+          hospitalName: business.name,
+          offerStatus: offer.status,
+          bookingStatus: booking?.status === 'CONFIRMED' && (booking.providerConfirmedAt || !booking.recovered)
+            ? 'CONFIRMED'
+            : booking?.status === 'DECLINED'
+              ? 'DECLINED BY DOCTOR'
+              : 'PENDING CONFIRMATION'
+        }, 'Patient Response');
+      });
+    });
+
+    offersBody.querySelectorAll('[data-accept-patient-response]').forEach((button) => {
+      button.addEventListener('click', async () => {
+        const offerId = Number(button.dataset.acceptPatientResponse);
+        const latestDb = MockBackend.init();
+        const offer = latestDb.offers.find((item) =>
+          item.id === offerId && item.businessId === business.id && item.status === 'ACCEPTED'
+        );
+        if (!offer) {
+          UI.showToast('This patient response is no longer available.', 'error');
+          renderWaitlistPage(latestDb, business);
+          return;
+        }
+        const booking = latestDb.bookings.find((item) =>
+          item.recoveryOfferId === offer.id || (item.slotId === offer.slotId && item.customerId === offer.customerId)
+        );
+        const isAwaitingResponse = booking && (booking.status === 'PENDING_CONFIRMATION' ||
+          (booking.status === 'CONFIRMED' && booking.recovered && !booking.providerConfirmedAt));
+        if (!isAwaitingResponse) {
+          UI.showToast('This appointment is no longer waiting for a doctor response.', 'error');
+          renderWaitlistPage(latestDb, business);
+          return;
+        }
+        const accepted = await UI.confirmDialog({
+          title: 'Accept this appointment?',
+          message: 'The patient will be notified that the doctor has accepted this appointment.',
+          confirmText: 'Accept appointment'
+        });
+        if (!accepted) return;
+        booking.status = 'CONFIRMED';
+        booking.providerConfirmed = true;
+        booking.providerConfirmedAt = new Date().toISOString();
+        booking.providerConfirmedBy = Auth.requireRole('BUSINESS')?.id || null;
+        const acceptedSlot = latestDb.slots.find((slot) => slot.id === offer.slotId);
+        if (acceptedSlot) acceptedSlot.status = 'BOOKED';
+        latestDb.notifications.push({
+          id: Date.now(),
+          userId: offer.customerId,
+          type: 'BOOKING_CONFIRMED',
+          relatedBookingId: booking.id,
+          message: `Doctor confirmed your appointment for ${latestDb.slots.find((slot) => slot.id === offer.slotId)?.slotDate || 'the accepted slot'}.`,
+          read: false,
+          createdAt: new Date().toISOString()
+        });
+        MockBackend.save(latestDb);
+        UI.showToast('Appointment accepted. The patient has been notified.');
+        renderWaitlistPage(latestDb, business);
+      });
+    });
+
+    offersBody.querySelectorAll('[data-reject-patient-response]').forEach((button) => {
+      button.addEventListener('click', async () => {
+        const offerId = Number(button.dataset.rejectPatientResponse);
+        const latestDb = MockBackend.init();
+        const offer = latestDb.offers.find((item) =>
+          item.id === offerId && item.businessId === business.id && item.status === 'ACCEPTED'
+        );
+        const booking = offer && latestDb.bookings.find((item) =>
+          item.recoveryOfferId === offer.id || (item.slotId === offer.slotId && item.customerId === offer.customerId)
+        );
+        const isAwaitingResponse = booking && (booking.status === 'PENDING_CONFIRMATION' ||
+          (booking.status === 'CONFIRMED' && booking.recovered && !booking.providerConfirmedAt));
+        if (!isAwaitingResponse) {
+          UI.showToast('This appointment is no longer waiting for a doctor response.', 'error');
+          renderWaitlistPage(latestDb, business);
+          return;
+        }
+        const rejected = await UI.confirmDialog({
+          title: 'Reject this appointment?',
+          message: 'The patient will be notified, and this appointment slot will reopen.',
+          confirmText: 'Reject appointment',
+          tone: 'danger'
+        });
+        if (!rejected) return;
+        booking.status = 'DECLINED';
+        booking.providerRespondedAt = new Date().toISOString();
+        const declinedSlot = latestDb.slots.find((slot) => slot.id === booking.slotId);
+        if (declinedSlot) declinedSlot.status = 'OPEN';
+        const waitlistEntry = latestDb.waitlist.find((entry) => entry.id === offer.waitlistId);
+        if (waitlistEntry) waitlistEntry.status = 'WAITING';
+        latestDb.notifications = latestDb.notifications || [];
+        latestDb.notifications.push({
+          id: Date.now(),
+          userId: booking.customerId,
+          type: 'BOOKING_DECLINED',
+          relatedBookingId: booking.id,
+          message: 'The doctor could not accept this appointment. Your request is back on the waiting list.',
+          read: false,
+          createdAt: new Date().toISOString()
+        });
+        MockBackend.save(latestDb);
+        UI.showToast('Appointment rejected. The patient was notified and the slot reopened.');
+        renderWaitlistPage(latestDb, business);
+      });
+    });
   }
 }
 

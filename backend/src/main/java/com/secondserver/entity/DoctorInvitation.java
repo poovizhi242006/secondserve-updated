@@ -28,6 +28,12 @@ public class DoctorInvitation {
     @Column(nullable = false)
     private String department;
 
+    @Column(length = 30)
+    private String phone;
+
+    @Column(length = 100)
+    private String licenseNumber;
+
     @Column(nullable = false, unique = true, length = 64)
     private String tokenHash;
 

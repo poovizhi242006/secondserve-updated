@@ -18,6 +18,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   const refreshPage = (latestDb) => {
     hydrateCustomerTopbar(user, latestDb);
     if (page === 'customer-dashboard') renderCustomerDashboard(latestDb, user);
+    if (page === 'customer-availability') renderCustomerDoctorAvailabilityDirectory(latestDb);
     if (page === 'customer-explore') renderExplorePage(latestDb, user);
     if (page === 'customer-bookings') renderBookingsPage(latestDb, user);
     if (page === 'customer-feedback') renderPatientFeedbackPage(latestDb, user);
@@ -92,6 +93,149 @@ function renderCustomerDashboard(db, user) {
   renderActiveWaitlistCards(db, myWaitlist);
 }
 
+function renderCustomerDoctorAvailabilityDirectory(db) {
+  const searchInput = document.getElementById('doctorAvailabilitySearch');
+  const resultCount = document.getElementById('doctorAvailabilityResultCount');
+  const list = document.getElementById('doctorAvailabilityDirectory');
+  const rosterNotice = document.getElementById('doctorAvailabilityRosterNotice');
+  if (!searchInput || !resultCount || !list) return;
+
+  const weekdays = [
+    ['MON', 'Monday'],
+    ['TUE', 'Tuesday'],
+    ['WED', 'Wednesday'],
+    ['THU', 'Thursday'],
+    ['FRI', 'Friday'],
+    ['SAT', 'Saturday'],
+    ['SUN', 'Sunday']
+  ];
+  const doctors = (db.businesses || [])
+    .filter((business) => business.verified && !business.deleted)
+    .flatMap((business) => {
+      const schedules = Object.entries(business.doctorAvailability || {});
+      const doctorsWithIndividualHours = new Set(schedules
+        .filter(([key, schedule]) => schedule && !schedule.isHospitalWide && key !== 'HOSPITAL')
+        .map(([key, schedule]) => String(schedule.doctorId || key)));
+      const individualDoctorNames = new Set(schedules
+        .filter(([key, schedule]) => schedule && !schedule.isHospitalWide && key !== 'HOSPITAL')
+        .map(([, schedule]) => String(schedule.doctorName || '').trim().toLocaleLowerCase())
+        .filter(Boolean));
+
+      return schedules.flatMap(([key, schedule]) => {
+        if (!schedule || !Object.values(schedule.days || {}).some((day) => day && day.enabled)) {
+          return [];
+        }
+
+        const isHospitalWide = schedule.isHospitalWide || key === 'HOSPITAL';
+        const makeEntry = (doctorName, department) => ({
+          business,
+          doctorName,
+          department,
+          isHospitalWide,
+          schedule,
+          searchText: [
+            doctorName,
+            department,
+            business.name,
+            business.city,
+            business.category,
+            isHospitalWide ? 'hospital-wide clinic hours' : ''
+          ].filter(Boolean).join(' ').toLocaleLowerCase()
+        });
+
+        if (isHospitalWide && Array.isArray(schedule.doctors) && schedule.doctors.length) {
+          return schedule.doctors
+            .filter((doctor) =>
+              doctor &&
+              doctor.name &&
+              !doctorsWithIndividualHours.has(String(doctor.id)) &&
+              !individualDoctorNames.has(String(doctor.name).trim().toLocaleLowerCase())
+            )
+            .map((doctor) => makeEntry(doctor.name, doctor.department || 'Doctor'));
+        }
+
+        const doctorId = String(schedule.doctorId || key);
+        const linkedDoctor = isHospitalWide ? null : (db.users || []).find((user) =>
+          user.role === 'DOCTOR' && String(user.id) === doctorId
+        );
+        const doctorName = isHospitalWide
+          ? business.name || 'Hospital'
+          : schedule.doctorName || linkedDoctor?.fullName || 'Doctor availability';
+        const department = isHospitalWide
+          ? 'Hospital-wide schedule'
+          : schedule.department || linkedDoctor?.specialty || 'Doctor';
+        return [makeEntry(doctorName, department)];
+      });
+    });
+
+  if (rosterNotice) {
+    rosterNotice.hidden = !(db.businesses || [])
+      .filter((business) => business.verified && !business.deleted)
+      .some((business) => Object.entries(business.doctorAvailability || {}).some(([key, schedule]) =>
+        schedule &&
+        (schedule.isHospitalWide || key === 'HOSPITAL') &&
+        Object.values(schedule.days || {}).some((day) => day && day.enabled) &&
+        !(Array.isArray(schedule.doctors) && schedule.doctors.some((doctor) => doctor && doctor.name))
+      ));
+  }
+
+  const formatTime = (value) => {
+    const [hours, minutes] = String(value || '').split(':').map(Number);
+    if (!Number.isInteger(hours) || !Number.isInteger(minutes) || hours > 23 || minutes > 59) return '—';
+    return `${hours % 12 || 12}:${String(minutes).padStart(2, '0')} ${hours >= 12 ? 'PM' : 'AM'}`;
+  };
+  const renderDirectory = () => {
+    const query = searchInput.value.trim().toLocaleLowerCase();
+    const matches = doctors.filter((doctor) => !query || doctor.searchText.includes(query));
+    resultCount.textContent = `${matches.length} availability ${matches.length === 1 ? 'schedule' : 'schedules'} found`;
+
+    if (!matches.length) {
+      list.innerHTML = doctors.length
+        ? '<div class="customer-doctor-directory-empty"><strong>No matching doctors</strong><p>Try a different doctor name, specialty, or hospital.</p></div>'
+        : '<div class="customer-doctor-directory-empty"><strong>No hours published yet</strong><p>Verified doctors and hospitals will appear here after saving their availability.</p></div>';
+      return;
+    }
+
+    list.innerHTML = matches.map(({ business, doctorName, department, isHospitalWide, schedule }) => {
+      const updatedAt = schedule.updatedAt ? new Date(schedule.updatedAt) : null;
+      const updatedLabel = !updatedAt || Number.isNaN(updatedAt.getTime())
+        ? 'Weekly hours published'
+        : `Published ${updatedAt.toLocaleString('en-IN', {
+          timeZone: 'Asia/Kolkata',
+          day: 'numeric',
+          month: 'short',
+          hour: 'numeric',
+          minute: '2-digit'
+        })} IST`;
+      const hours = weekdays.map(([code, dayName]) => {
+        const day = schedule.days?.[code];
+        const timing = day?.enabled
+          ? `${formatTime(day.start)} – ${formatTime(day.end)}`
+          : 'Closed';
+        return `<li><span>${dayName}</span><strong>${UI.escapeHtml(timing)}</strong></li>`;
+      }).join('');
+
+      return `
+        <article class="customer-doctor-directory-card">
+          <header>
+            <div>
+              <strong class="${isHospitalWide && doctorName === (business.name || 'Hospital') ? '' : 'doctor-directory-name'}">${UI.escapeHtml(doctorName)}</strong>
+              <span>${UI.escapeHtml(isHospitalWide ? 'Using hospital-wide hours' : business.name || 'Hospital')}</span>
+            </div>
+            <span class="badge badge-coral">${isHospitalWide ? 'HOSPITAL HOURS' : 'DOCTOR HOURS'} · IST</span>
+          </header>
+          <p class="customer-doctor-directory-meta">${UI.escapeHtml(department)} · ${UI.escapeHtml(business.name || 'Hospital')}${business.city ? ` · ${UI.escapeHtml(business.city)}` : ''}</p>
+          <ul>${hours}</ul>
+          <small>${UI.escapeHtml(updatedLabel)}</small>
+        </article>
+      `;
+    }).join('');
+  };
+
+  searchInput.oninput = renderDirectory;
+  renderDirectory();
+}
+
 function renderBookingConfirmations(db, user) {
   const panel = document.getElementById('customerConfirmationPanel');
   const list = document.getElementById('customerConfirmationList');
@@ -122,7 +266,7 @@ function renderBookingConfirmations(db, user) {
 
       return `
         <article class="confirmation-slot-card">
-          <div class="confirmation-slot-status"><span>✓</span> CONFIRMED</div>
+          <div class="confirmation-slot-status"><span>✓</span> ${booking?.status === 'PENDING_CONFIRMATION' ? 'AWAITING DOCTOR CONFIRMATION' : 'CONFIRMED'}</div>
           <div class="confirmation-slot-details">
             <strong>${UI.escapeHtml(service?.name || 'Priority appointment')}</strong>
             <span>${UI.escapeHtml(business?.name || 'Your provider')}</span>
@@ -212,9 +356,14 @@ function downloadAppointmentSummary(db, user, bookingId) {
   const slot = db.slots.find((item) => item.id === booking.slotId);
   const business = db.businesses.find((item) => item.id === booking.businessId);
   const service = db.services.find((item) => item.id === booking.serviceId);
-  const doctor = business
+  const owner = business
     ? db.users.find((item) => item.id === business.ownerUserId || item.id === business.ownerId)
     : null;
+  const assignedDoctor = slot?.doctorId != null
+    ? db.users.find((item) => String(item.id) === String(slot.doctorId) && item.role === 'DOCTOR')
+    : null;
+  const doctor = assignedDoctor || owner;
+  const doctorDetails = slot?.doctorDetails || {};
   const payment = booking.payment;
   const treatment = payment?.treatmentDetails || {};
   const amount = Number(payment?.amount ?? service?.price ?? 0);
@@ -235,7 +384,11 @@ function downloadAppointmentSummary(db, user, bookingId) {
     bookingId: booking.id,
     patientName: user.fullName || user.email || 'Customer',
     patientEmail: user.email || '',
-    doctorName: treatment.providerName || doctor?.fullName || business?.name || 'Clinic',
+    doctorName: doctorDetails.fullName || doctor?.fullName || treatment.providerName || business?.name || 'Clinic',
+    doctorEmail: doctorDetails.email || doctor?.email || '',
+    doctorPhone: doctorDetails.phone || doctor?.phone || '',
+    doctorDepartment: doctorDetails.department || doctor?.department || '',
+    doctorLicenseNumber: doctorDetails.licenseNumber || assignedDoctor?.licenseNumber || '',
     clinicName: business?.name || 'Clinic',
     address: business?.address || business?.city || 'Address not provided',
     serviceName: treatment.serviceName || service?.name || 'Appointment',
@@ -352,7 +505,7 @@ async function acceptRecoveryOffer(db, user, offerId) {
   const wl = db.waitlist.find((w) => w.id === offer.waitlistId);
   if (wl) wl.status = 'FULFILLED';
 
-  // 3. Create confirmed booking record
+  // 3. Create a booking awaiting doctor confirmation
   const bookingId = Date.now();
   db.bookings.push({
     id: bookingId,
@@ -360,7 +513,7 @@ async function acceptRecoveryOffer(db, user, offerId) {
     customerId: user.id,
     businessId: offer.businessId,
     serviceId: offer.serviceId,
-    status: 'CONFIRMED',
+    status: 'PENDING_CONFIRMATION',
     recovered: true,
     recoveryOfferId: offer.id,
     createdAt: new Date().toISOString().split('T')[0]
@@ -375,7 +528,7 @@ async function acceptRecoveryOffer(db, user, offerId) {
     userId: user.id,
     type: 'BOOKING_CONFIRMED',
     relatedBookingId: bookingId,
-    message: `Confirmed! Your recovered appointment on ${slot.slotDate} at ${slot.startTime} is locked in.`,
+    message: `Patient acceptance recorded. Your recovered appointment on ${slot.slotDate} at ${slot.startTime} is awaiting doctor confirmation.`,
     read: false,
     createdAt: new Date().toISOString()
   });
@@ -1200,7 +1353,7 @@ function renderCustomerProfilePage(db, user) {
           dbUser.phone = user.phone;
         }
 
-        localStorage.setItem(APP_CONFIG.STORAGE_KEYS.USER, JSON.stringify(user));
+        Auth.updateCurrentUser(user);
         MockBackend.save(latestDb);
         UI.showToast('Profile preferences updated.');
       });

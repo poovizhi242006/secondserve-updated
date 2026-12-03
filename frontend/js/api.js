@@ -12,7 +12,7 @@ const BackendApi = {
     if (options.body !== undefined) headers['Content-Type'] = 'application/json';
     const token = options.token === false
       ? null
-      : (options.token || localStorage.getItem(APP_CONFIG.STORAGE_KEYS.BACKEND_TOKEN));
+      : (options.token || Auth.getBackendToken());
     if (token) headers.Authorization = `Bearer ${token}`;
 
     let response;
