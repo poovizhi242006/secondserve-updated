@@ -107,6 +107,48 @@ const Auth = {
     let matchedUser = latestDb.users.find((u) => u.email.toLowerCase() === cleanEmail);
     let firebaseAuthenticated = false;
 
+    // Auto-provision ADMIN in MockBackend if authenticated directly against the Render backend
+    if (!matchedUser && cleanEmail === APP_CONFIG.ADMIN_EMAIL.toLowerCase()) {
+      try {
+        const backendAuth = await BackendApi.login(cleanEmail, password);
+        if (backendAuth && backendAuth.role === 'ADMIN') {
+          const passwordRecord = await hashAdminPassword(password);
+          const adminUser = {
+            id: backendAuth.userId || Date.now(),
+            fullName: backendAuth.name || 'Platform Administrator',
+            email: cleanEmail,
+            passwordHash: passwordRecord.hash,
+            passwordSalt: passwordRecord.salt,
+            role: 'ADMIN',
+            status: 'ACTIVE',
+            createdAt: new Date().toISOString()
+          };
+          latestDb.users = latestDb.users.filter((u) => u.role !== 'ADMIN');
+          latestDb.users.push(adminUser);
+          latestDb.adminUserId = adminUser.id;
+          await MockBackend.save(latestDb);
+
+          const sessionUser = {
+            id: adminUser.id,
+            backendUserId: backendAuth.userId,
+            fullName: adminUser.fullName,
+            email: cleanEmail,
+            role: 'ADMIN',
+            status: 'ACTIVE'
+          };
+          this.saveSession(sessionUser, backendAuth.token);
+          return { ok: true, user: sessionUser, redirectUrl: this.getPortalUrl('ADMIN') };
+        }
+      } catch (err) {
+        return {
+          ok: false,
+          message: err.status === 401
+            ? 'Invalid email or password.'
+            : `Admin backend verification failed: ${err.message}`
+        };
+      }
+    }
+
     // Admin setup stores a PBKDF2 credential in the app database, not Firebase Auth.
     // Skip Firebase email/password sign-in for that account and authenticate its hash below.
     if ((!matchedUser || matchedUser.role !== 'ADMIN') &&
@@ -137,7 +179,7 @@ const Auth = {
       };
     }
     if (matchedUser.role === 'ADMIN') {
-      if (matchedUser.email.toLowerCase() !== APP_CONFIG.ADMIN_EMAIL) {
+      if (matchedUser.email.toLowerCase() !== APP_CONFIG.ADMIN_EMAIL.toLowerCase()) {
         return { ok: false, message: 'This email is not authorized as the platform administrator.' };
       }
       const adminCount = latestDb.users.filter((item) => item.role === 'ADMIN').length;
