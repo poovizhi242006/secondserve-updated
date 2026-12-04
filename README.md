@@ -19,6 +19,17 @@ The Doctor Access link opens `frontend/doctor-access.html`. Hospitals authentica
 
 The backend runs locally without installing MySQL: it uses a persistent H2 database at `backend/data/secondserve.mv.db` by default. Keep this file to preserve backend users, invitations, subscriptions, and appointments between restarts. To use MySQL instead, set `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, and `SPRING_DATASOURCE_PASSWORD` in the backend process environment.
 
+### Persistent database for deployment
+The deployed frontend uses the backend URL configured in `frontend/js/config.js`. For a deployed backend, provision a managed MySQL database and set these environment variables in the backend hosting service (for example, the Render web service's Environment settings):
+
+- `SPRING_DATASOURCE_URL`: `jdbc:mysql://DB_HOST:DB_PORT/DB_NAME` (include any SSL parameters required by your database provider)
+- `SPRING_DATASOURCE_USERNAME`: the database username
+- `SPRING_DATASOURCE_PASSWORD`: the database password
+
+Use the database provider's host, port, and database name; keep credentials in the hosting service's environment settings, not in source files. The backend already includes the MySQL JDBC driver. Restart or redeploy the backend after setting the variables, then check its logs for a successful database connection. Keep the local H2 default for local development.
+
+Changing the datasource does not copy data from H2 to MySQL. If the existing H2 database still contains doctor accounts or other records you need, export and migrate them before switching the deployed service. After switching, create a test doctor account, reload the admin page, and verify it remains listed.
+
 Demo mode is enabled by default (`SECOND_SERVE_DEMO_MODE=true` and `APP_CONFIG.DEMO_MODE=true`): hospital subscriptions and doctor-seat limits are presentation concepts and do not block invitations, doctor access, appointment imports, or slot creation. Authentication, hospital ownership checks, invitation activation, and platform-admin approval remain enforced. Set both flags to `false` for deployments that need subscription and seat enforcement.
 
 To start the local backend, run `mvn spring-boot:run` from the `backend/` directory. Serve the `frontend/` directory with VS Code Live Server and open `doctor-access.html`; the other portals remain available from the same frontend server.
