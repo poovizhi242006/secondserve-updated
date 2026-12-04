@@ -119,7 +119,15 @@ const UI = {
     window.open(url, '_blank', 'noopener');
     window.setTimeout(() => URL.revokeObjectURL(url), 60000);
   },
-  confirmDialog({ title, message, confirmText = 'Continue', cancelText = 'Cancel', tone = 'primary' }) {
+  confirmDialog({
+    title,
+    message,
+    confirmText = 'Continue',
+    cancelText = 'Cancel',
+    tone = 'primary',
+    eyebrowText = 'SECONDSERVE · APPOINTMENT REVIEW',
+    noteText = 'Please review the patient and treatment details before you decide.'
+  }) {
     return new Promise((resolve) => {
       const previousFocus = document.activeElement;
       const backdrop = document.createElement('div');
@@ -143,14 +151,14 @@ const UI = {
       dialog.setAttribute('aria-describedby', messageId);
       dialog.tabIndex = -1;
       eyebrow.className = 'offer-confirm-eyebrow';
-      eyebrow.textContent = 'SECONDSERVE · APPOINTMENT REVIEW';
+      eyebrow.textContent = eyebrowText;
       heading.id = titleId;
       heading.textContent = title;
       intro.className = 'offer-confirm-intro';
       intro.id = messageId;
       intro.textContent = message;
       note.className = 'offer-confirm-note';
-      note.textContent = 'Please review the patient and treatment details before you decide.';
+      note.textContent = noteText;
       actions.className = 'offer-confirm-actions';
       cancelButton.type = 'button';
       cancelButton.className = 'btn btn-outline';

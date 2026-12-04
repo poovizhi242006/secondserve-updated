@@ -339,6 +339,9 @@ public class DoctorPortalService {
         if (doctor.getRole() != Role.DOCTOR || !doctor.isActive() || doctor.getBusinessId() == null) {
             throw new IllegalArgumentException("Doctor access is inactive.");
         }
+        if (doctor.isForcePasswordChange()) {
+            throw new IllegalArgumentException("Change your temporary password before accessing the Doctor Portal.");
+        }
         User business = userRepository.findById(doctor.getBusinessId())
                 .orElseThrow(() -> new IllegalArgumentException("Hospital account not found."));
         requireActiveSubscription(business);

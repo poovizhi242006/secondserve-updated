@@ -5,6 +5,8 @@ import com.secondserver.dto.DoctorAccountRequest;
 import com.secondserver.dto.DoctorAccountResponse;
 import com.secondserver.entity.Role;
 import com.secondserver.entity.User;
+import com.secondserver.repository.AppointmentSlotRepository;
+import com.secondserver.repository.DoctorInvitationRepository;
 import com.secondserver.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -17,6 +19,8 @@ import java.util.List;
 @RequiredArgsConstructor
 public class AdminDoctorAccountService {
     private final UserRepository userRepository;
+    private final AppointmentSlotRepository appointmentSlotRepository;
+    private final DoctorInvitationRepository invitationRepository;
     private final PasswordEncoder passwordEncoder;
 
     public List<DoctorAccountResponse> listDoctorAccounts() {
@@ -53,6 +57,22 @@ public class AdminDoctorAccountService {
         }
         doctor.setActive(false);
         userRepository.save(doctor);
+    }
+
+    @Transactional
+    public void deleteDoctorAccount(Long doctorId) {
+        User doctor = userRepository.findById(doctorId)
+                .orElseThrow(() -> new IllegalArgumentException("Doctor account not found."));
+        if (doctor.getRole() != Role.DOCTOR) {
+            throw new IllegalArgumentException("Doctor account not found.");
+        }
+        if (appointmentSlotRepository.existsByDoctorUserId(doctorId) ||
+                invitationRepository.existsByClaimedUserId(doctorId)) {
+            throw new IllegalArgumentException(
+                    "This account has linked appointment or invitation history. Remove access to prevent sign-in instead."
+            );
+        }
+        userRepository.delete(doctor);
     }
 
     @Transactional

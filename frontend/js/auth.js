@@ -267,6 +267,10 @@ const Auth = {
   async loginFromBackend(email, password, expectedRole) {
     try {
       const backendAuth = await BackendApi.login(email, password);
+      if (expectedRole === 'DOCTOR' &&
+          String(backendAuth.email || '').trim().toLowerCase() !== email.trim().toLowerCase()) {
+        return { ok: false, message: 'Invalid email or password.' };
+      }
       if (expectedRole && backendAuth.role !== expectedRole) {
         return {
           ok: false,

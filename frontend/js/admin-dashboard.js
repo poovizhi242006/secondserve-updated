@@ -932,6 +932,7 @@ async function loadAdminDoctorAccounts() {
   adminDoctorAccountsLoading = true;
   const adminUser = Auth.getCurrentUser('ADMIN');
   const createButton = document.getElementById('doctorAccountSubmit');
+  let pendingDoctorDeleteId = null;
 
   function showSessionRecovery(message = '') {
     recoveryForm.hidden = false;
@@ -959,9 +960,12 @@ async function loadAdminDoctorAccounts() {
               ${doctor.active && doctor.forcePasswordChange ? '<span class="badge badge-coral" style="margin-left:6px">PASSWORD CHANGE PENDING</span>' : ''}
             </td>
             <td>
+              <div class="admin-doctor-actions">
               ${doctor.active
                 ? `<button type="button" class="btn btn-coral btn-sm" data-remove-doctor="${doctor.id}">Remove access</button>`
                 : ''}
+              <button type="button" class="btn btn-coral btn-sm admin-doctor-delete" data-delete-doctor="${doctor.id}">Delete</button>
+              </div>
             </td>
           </tr>
         `).join('')
@@ -970,7 +974,18 @@ async function loadAdminDoctorAccounts() {
       body.querySelectorAll('[data-remove-doctor]').forEach((button) => {
         button.addEventListener('click', async () => {
           const doctorId = Number(button.dataset.removeDoctor);
-          if (!window.confirm('Remove this doctor email from Doctor Portal access?')) return;
+          const doctor = accounts.find((item) => item.id === doctorId);
+          if (!doctor) return;
+          const confirmed = await UI.confirmDialog({
+            title: 'Remove Doctor Portal access?',
+            message: `Revoke sign-in access for ${doctor.fullName} (${doctor.email})? The account will remain listed as removed.`,
+            confirmText: 'Remove access',
+            cancelText: 'Keep access',
+            tone: 'danger',
+            eyebrowText: 'SECONDSERVE · DOCTOR ACCESS',
+            noteText: 'The account will remain listed as removed, and its appointment history will be kept.'
+          });
+          if (!confirmed) return;
           button.disabled = true;
           try {
             await BackendApi.request(`/admin/doctor-verifications/accounts/${doctorId}`, { method: 'DELETE' });
@@ -980,6 +995,25 @@ async function loadAdminDoctorAccounts() {
             button.disabled = false;
             UI.showToast(`Could not remove doctor account: ${error.message}`, 'error');
           }
+        });
+      });
+
+      body.querySelectorAll('[data-delete-doctor]').forEach((button) => {
+        button.addEventListener('click', async () => {
+          const doctorId = Number(button.dataset.deleteDoctor);
+          const doctor = accounts.find((item) => item.id === doctorId);
+          if (!doctor) return;
+          const confirmed = await UI.confirmDialog({
+            title: 'Permanently delete doctor account?',
+            message: `Delete ${doctor.fullName} (${doctor.email}) and remove this email from the authorized doctor list? This cannot be undone.`,
+            confirmText: 'Delete account',
+            cancelText: 'Keep account',
+            tone: 'danger',
+            eyebrowText: 'SECONDSERVE · DOCTOR ACCESS',
+            noteText: 'Accounts with linked appointment or invitation history cannot be deleted. Use Remove access to prevent sign-in while preserving that history.'
+          });
+          if (!confirmed) return;
+          await permanentlyDeleteDoctor(doctorId, button);
         });
       });
     } catch (error) {
@@ -993,6 +1027,36 @@ async function loadAdminDoctorAccounts() {
       } else {
         body.innerHTML = `<tr><td colspan="5" class="empty-state">${UI.escapeHtml(message)}</td></tr>`;
       }
+      UI.showToast(message, 'error');
+    }
+  }
+
+  async function permanentlyDeleteDoctor(doctorId, button = null, afterReconnect = false) {
+    if (button) {
+      button.disabled = true;
+      button.textContent = 'Deleting...';
+    }
+    try {
+      await BackendApi.request(`/admin/doctor-verifications/accounts/${doctorId}/permanent`, { method: 'DELETE' });
+      pendingDoctorDeleteId = null;
+      UI.showToast('Doctor account permanently deleted.');
+      await renderDoctorAccounts();
+    } catch (error) {
+      if (button) {
+        button.disabled = false;
+        button.textContent = 'Delete';
+      }
+      if (error.status === 403 && !afterReconnect) {
+        pendingDoctorDeleteId = doctorId;
+        showSessionRecovery('Reconnect your secure admin access to finish deleting this doctor account.');
+        UI.showToast('Reconnect admin access to complete the pending deletion.', 'error');
+        return;
+      }
+      const message = error.status === 403
+        ? 'Admin access was renewed, but the configured server still rejects permanent deletion. Deploy the latest backend and retry.'
+        : error.status === 404
+          ? 'Permanent deletion is not available on the configured backend yet. Deploy the latest backend and retry.'
+          : `Could not delete doctor account: ${error.message}`;
       UI.showToast(message, 'error');
     }
   }
@@ -1026,13 +1090,21 @@ async function loadAdminDoctorAccounts() {
         localAdmin.passwordSalt = passwordRecord.salt;
         const cloudSaved = await MockBackend.save(localState);
         if (!cloudSaved) {
-          UI.showToast('Admin access was reconnected, but the local admin credential did not sync to Firebase.', 'error');
+          const syncMessage = pendingDoctorDeleteId === null
+            ? 'Secure admin access is reconnected. Firebase profile sync failed, but this admin session can continue.'
+            : 'Secure admin access is reconnected. Firebase profile sync failed; the pending deletion will now retry.';
+          UI.showToast(syncMessage, 'error');
         }
         Auth.saveSession({ ...adminUser, backendUserId: backendAuth.userId }, backendAuth.token);
         passwordInput.value = '';
         recoveryForm.hidden = true;
         createButton.disabled = false;
+        const doctorIdToDelete = pendingDoctorDeleteId;
+        pendingDoctorDeleteId = null;
         await renderDoctorAccounts();
+        if (doctorIdToDelete !== null) {
+          await permanentlyDeleteDoctor(doctorIdToDelete, null, true);
+        }
       } catch (error) {
         message.textContent = error.status === 401
           ? 'The backend does not recognize this password. Update SECOND_SERVE_ADMIN_PASSWORD on the backend, restart it, then retry with that password.'
@@ -1056,9 +1128,9 @@ async function loadAdminDoctorAccounts() {
         await BackendApi.request('/admin/doctor-verifications/accounts', {
           method: 'POST',
           body: {
-            fullName: document.getElementById('doctorAccountName').value,
-            email: document.getElementById('doctorAccountEmail').value,
-            department: document.getElementById('doctorAccountDepartment').value,
+            fullName: document.getElementById('doctorAccountName').value.trim(),
+            email: document.getElementById('doctorAccountEmail').value.trim().toLowerCase(),
+            department: document.getElementById('doctorAccountDepartment').value.trim(),
             temporaryPassword: document.getElementById('doctorAccountPassword').value
           }
         });

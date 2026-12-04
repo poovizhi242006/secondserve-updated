@@ -18,7 +18,7 @@ document.addEventListener('DOMContentLoaded', () => {
     switchButton.textContent = 'Activate account';
     switchButton.setAttribute('aria-label', 'Activate doctor account');
     title.textContent = 'Doctor sign in';
-    description.textContent = 'Use the email address invited by your hospital.';
+    description.textContent = 'Use the authorized email address entered when your doctor account was created.';
     message.hidden = true;
   }
 

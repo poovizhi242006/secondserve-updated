@@ -1,0 +1,142 @@
+body[data-page="admin-doctors"] .page-header {
+  margin-bottom: 26px;
+}
+
+body[data-page="admin-doctors"] .main-workspace {
+  min-width: 0;
+}
+
+.admin-doctor-create-card {
+  margin-bottom: 24px;
+}
+
+.admin-doctor-create-card .panel-header {
+  align-items: flex-start;
+  margin-bottom: 22px;
+}
+
+.admin-doctor-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 22px;
+  align-items: start;
+}
+
+.admin-doctor-field {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+}
+
+.admin-doctor-field label {
+  color: var(--color-text-primary);
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.admin-doctor-field .form-control {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.admin-doctor-field small {
+  color: var(--color-text-secondary);
+  font-size: 0.72rem;
+  line-height: 1.45;
+}
+
+.admin-doctor-account-form > .btn {
+  margin-top: 20px;
+}
+
+.admin-doctor-recovery-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 0.75fr);
+  align-items: end;
+  gap: 12px 20px;
+  margin-bottom: 22px;
+  padding: 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: rgba(251, 236, 239, 0.52);
+}
+
+.admin-doctor-recovery-form[hidden] {
+  display: none;
+}
+
+.admin-doctor-recovery-form > div:first-child {
+  grid-column: 1 / -1;
+}
+
+.admin-doctor-recovery-form p {
+  margin-top: 4px;
+  color: var(--color-text-secondary);
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+.admin-doctor-recovery-form [role="alert"] {
+  grid-column: 1 / -1;
+  color: #9f2047;
+  font-size: 0.82rem;
+}
+
+.admin-doctor-recovery-form [role="alert"][hidden] {
+  display: none;
+}
+
+body[data-page="admin-doctors"] .table-responsive {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+}
+
+body[data-page="admin-doctors"] .data-table {
+  min-width: 760px;
+}
+
+body[data-page="admin-doctors"] .data-table th,
+body[data-page="admin-doctors"] .data-table td {
+  vertical-align: middle;
+}
+
+body[data-page="admin-doctors"] .data-table th:last-child,
+body[data-page="admin-doctors"] .data-table td:last-child {
+  min-width: 205px;
+}
+
+.admin-doctor-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.admin-doctor-delete {
+  border-color: rgba(185, 28, 28, 0.26);
+  background: #fff5f5;
+  color: #8f1d2c;
+}
+
+@media (max-width: 720px) {
+  .admin-doctor-form-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 15px;
+  }
+
+  .admin-doctor-recovery-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .admin-doctor-recovery-form > div:first-child,
+  .admin-doctor-recovery-form [role="alert"] {
+    grid-column: auto;
+  }
+
+  .admin-doctor-account-form > .btn {
+    width: 100%;
+  }
+}

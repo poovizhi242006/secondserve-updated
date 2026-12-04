@@ -22,6 +22,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   const passwordForm = document.getElementById('changeDoctorPasswordForm');
 
   if (user.forcePasswordChange && passwordDialog) {
+    passwordDialog.addEventListener('cancel', (event) => event.preventDefault());
     passwordDialog.showModal();
   }
 
@@ -49,6 +50,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       Auth.updateCurrentUser(user);
       passwordDialog.close();
       UI.showToast('Password changed successfully.');
+      await loadAppointments();
     } catch (error) {
       message.textContent = error.message;
       message.hidden = false;
@@ -122,5 +124,5 @@ document.addEventListener('DOMContentLoaded', async () => {
     }).join('');
   }
 
-  await loadAppointments();
+  if (!user.forcePasswordChange) await loadAppointments();
 });

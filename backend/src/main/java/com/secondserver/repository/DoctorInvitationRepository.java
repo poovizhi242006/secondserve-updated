@@ -25,6 +25,7 @@ public interface DoctorInvitationRepository extends JpaRepository<DoctorInvitati
 
     List<DoctorInvitation> findByBusinessIdOrderByCreatedAtDesc(Long businessId);
     List<DoctorInvitation> findByStatusOrderByCreatedAtDesc(InvitationStatus status);
+    boolean existsByClaimedUserId(Long claimedUserId);
     boolean existsByBusinessIdAndEmailIgnoreCaseAndStatus(Long businessId, String email, InvitationStatus status);
     boolean existsByBusinessIdAndEmailIgnoreCaseAndStatusIn(
             Long businessId, String email, List<InvitationStatus> statuses

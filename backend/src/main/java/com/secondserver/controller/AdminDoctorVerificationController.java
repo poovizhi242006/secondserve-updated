@@ -36,6 +36,12 @@ public class AdminDoctorVerificationController {
         doctorAccountService.removeDoctorAccount(doctorId);
     }
 
+    @DeleteMapping("/accounts/{doctorId}/permanent")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteDoctorAccount(@PathVariable Long doctorId) {
+        doctorAccountService.deleteDoctorAccount(doctorId);
+    }
+
     @GetMapping
     public List<DoctorVerificationResponse> getPending() {
         return doctorPortalService.getPendingDoctorVerifications();

@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="../../css/components.css" />
   <link rel="stylesheet" href="../../css/dashboard.css" />
   <link rel="stylesheet" href="../../css/admin.css" />
+  <link rel="stylesheet" href="../../css/admin-doctors.css" />
 </head>
 <body data-page="admin-doctors">
   <div class="app-shell">
@@ -34,30 +35,26 @@
 
     <main class="main-workspace">
       <div class="page-header">
-        <div><span class="admin-eyebrow">SECURE PROVIDER ACCESS</span><h1>Doctor accounts</h1><p>Create approved doctor credentials and revoke access when needed.</p></div>
+        <div><span class="admin-eyebrow">SECURE PROVIDER ACCESS</span><h1>Doctor accounts</h1><p>Doctors can sign in only with an active, authorized email listed here.</p></div>
       </div>
 
-      <section class="panel-card" style="margin-bottom:24px">
+      <section class="panel-card admin-doctor-create-card">
         <div class="panel-header"><div><h2>Create doctor account</h2><p>The doctor must change this temporary password on first sign-in.</p></div></div>
-        <form id="adminSessionRecoveryForm" class="admin-expense-form" hidden style="margin-bottom:20px">
+        <form id="adminSessionRecoveryForm" class="admin-doctor-recovery-form" hidden>
           <div>
             <strong>Reconnect secure admin access</strong>
             <p>Your current admin session needs to be verified with the secure server before managing doctor accounts.</p>
           </div>
-          <div class="expense-input-row">
-            <div><label for="adminSessionPassword">Admin password</label><input id="adminSessionPassword" class="form-control" type="password" autocomplete="current-password" required /></div>
-          </div>
+          <div class="admin-doctor-field"><label for="adminSessionPassword">Admin password</label><input id="adminSessionPassword" class="form-control" type="password" autocomplete="current-password" required /></div>
           <div id="adminSessionRecoveryMessage" role="alert" hidden></div>
           <button type="submit" class="btn btn-primary" id="adminSessionRecoverySubmit">Reconnect admin access</button>
         </form>
-        <form id="doctorAccountForm" class="admin-expense-form">
-          <div class="expense-input-row">
-            <div><label for="doctorAccountName">Doctor name</label><input id="doctorAccountName" class="form-control" type="text" maxlength="120" required /></div>
-            <div><label for="doctorAccountEmail">Doctor email</label><input id="doctorAccountEmail" class="form-control" type="email" maxlength="160" required /></div>
-          </div>
-          <div class="expense-input-row">
-            <div><label for="doctorAccountDepartment">Department</label><input id="doctorAccountDepartment" class="form-control" type="text" maxlength="120" placeholder="Cardiology" /></div>
-            <div><label for="doctorAccountPassword">Temporary password</label><input id="doctorAccountPassword" class="form-control" type="password" minlength="8" maxlength="128" autocomplete="new-password" required /></div>
+        <form id="doctorAccountForm" class="admin-doctor-account-form">
+          <div class="admin-doctor-form-grid">
+            <div class="admin-doctor-field"><label for="doctorAccountName">Doctor name</label><input id="doctorAccountName" class="form-control" type="text" maxlength="120" autocomplete="name" required /></div>
+            <div class="admin-doctor-field"><label for="doctorAccountEmail">Doctor email</label><input id="doctorAccountEmail" class="form-control" type="email" maxlength="160" autocomplete="email" autocapitalize="none" spellcheck="false" aria-describedby="doctorAccountEmailHint" required /><small id="doctorAccountEmailHint">The doctor must use this same email to sign in.</small></div>
+            <div class="admin-doctor-field"><label for="doctorAccountDepartment">Department</label><input id="doctorAccountDepartment" class="form-control" type="text" maxlength="120" placeholder="Cardiology" /></div>
+            <div class="admin-doctor-field"><label for="doctorAccountPassword">Temporary password</label><input id="doctorAccountPassword" class="form-control" type="password" minlength="8" maxlength="128" autocomplete="new-password" required /></div>
           </div>
           <button type="submit" class="btn btn-lime" id="doctorAccountSubmit">Create doctor account</button>
         </form>
