@@ -1,6 +1,7 @@
 package com.secondserver.controller;
 
 import com.secondserver.dto.DoctorVerificationResponse;
+import com.secondserver.dto.AdminBusinessOptionResponse;
 import com.secondserver.dto.DoctorAccountRequest;
 import com.secondserver.dto.DoctorAccountResponse;
 import com.secondserver.service.DoctorPortalService;
@@ -22,6 +23,11 @@ public class AdminDoctorVerificationController {
     @GetMapping("/accounts")
     public List<DoctorAccountResponse> getDoctorAccounts() {
         return doctorAccountService.listDoctorAccounts();
+    }
+
+    @GetMapping("/hospitals")
+    public List<AdminBusinessOptionResponse> getAvailableHospitals() {
+        return doctorAccountService.listAvailableHospitals();
     }
 
     @PostMapping("/accounts")

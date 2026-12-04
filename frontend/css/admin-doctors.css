@@ -95,7 +95,7 @@ body[data-page="admin-doctors"] .table-responsive {
 }
 
 body[data-page="admin-doctors"] .data-table {
-  min-width: 760px;
+  min-width: 900px;
 }
 
 body[data-page="admin-doctors"] .data-table th,

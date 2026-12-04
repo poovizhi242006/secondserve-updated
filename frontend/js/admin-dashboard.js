@@ -928,7 +928,9 @@ async function loadAdminDoctorAccounts() {
   const body = document.getElementById('adminDoctorAccountsBody');
   const form = document.getElementById('doctorAccountForm');
   const recoveryForm = document.getElementById('adminSessionRecoveryForm');
-  if (!body || !form || !recoveryForm || adminDoctorAccountsLoading) return;
+  const businessSelect = document.getElementById('doctorAccountBusinessId');
+  const businessHint = document.getElementById('doctorAccountHospitalHint');
+  if (!body || !form || !recoveryForm || !businessSelect || adminDoctorAccountsLoading) return;
   adminDoctorAccountsLoading = true;
   const adminUser = Auth.getCurrentUser('ADMIN');
   const createButton = document.getElementById('doctorAccountSubmit');
@@ -937,10 +939,41 @@ async function loadAdminDoctorAccounts() {
   function showSessionRecovery(message = '') {
     recoveryForm.hidden = false;
     createButton.disabled = true;
-    body.innerHTML = `<tr><td colspan="5" class="empty-state">${UI.escapeHtml(message || 'Reconnect your secure admin session to view doctor accounts.')}</td></tr>`;
+    body.innerHTML = `<tr><td colspan="6" class="empty-state">${UI.escapeHtml(message || 'Reconnect your secure admin session to view doctor accounts.')}</td></tr>`;
+  }
+
+  async function loadHospitalOptions() {
+    businessSelect.disabled = true;
+    businessSelect.innerHTML = '<option value="">Loading hospitals...</option>';
+    try {
+      const hospitals = await BackendApi.request('/admin/doctor-verifications/hospitals');
+      businessSelect.innerHTML = hospitals.length
+        ? '<option value="">Select a hospital</option>' + hospitals.map((hospital) => `
+            <option value="${UI.escapeHtml(String(hospital.id))}">${UI.escapeHtml(hospital.businessName || hospital.email)} — ${UI.escapeHtml(hospital.email)}</option>
+          `).join('')
+        : '<option value="">No eligible hospitals available</option>';
+      businessSelect.disabled = hospitals.length === 0;
+      createButton.disabled = hospitals.length === 0 || !Auth.getBackendToken('ADMIN');
+      if (businessHint) {
+        businessHint.textContent = hospitals.length
+          ? 'Choose the hospital that should manage this doctor and their appointments.'
+          : 'No eligible hospital accounts are connected to the secure server yet. Have the hospital sign in first and check its subscription capacity.';
+      }
+    } catch (error) {
+      businessSelect.innerHTML = '<option value="">Hospital list unavailable</option>';
+      businessSelect.disabled = true;
+      createButton.disabled = true;
+      if (businessHint) businessHint.textContent = `Hospitals could not be loaded: ${error.message}`;
+      if (error.status === 403) {
+        showSessionRecovery('Reconnect your secure admin access to load hospitals.');
+      } else {
+        UI.showToast(`Could not load hospitals: ${error.message}`, 'error');
+      }
+    }
   }
 
   if (!Auth.getBackendToken('ADMIN')) showSessionRecovery();
+  else await loadHospitalOptions();
 
   async function renderDoctorAccounts() {
     if (!Auth.getBackendToken('ADMIN')) {
@@ -955,6 +988,7 @@ async function loadAdminDoctorAccounts() {
             <td><strong>${UI.escapeHtml(doctor.fullName)}</strong></td>
             <td>${UI.escapeHtml(doctor.email)}</td>
             <td>${UI.escapeHtml(doctor.department || 'Not assigned')}</td>
+            <td>${UI.escapeHtml(doctor.businessName || 'Not assigned')}</td>
             <td>
               <span class="badge ${doctor.active ? 'badge-lime' : 'badge-neutral'}">${doctor.active ? 'ACTIVE' : 'REMOVED'}</span>
               ${doctor.active && doctor.forcePasswordChange ? '<span class="badge badge-coral" style="margin-left:6px">PASSWORD CHANGE PENDING</span>' : ''}
@@ -969,7 +1003,7 @@ async function loadAdminDoctorAccounts() {
             </td>
           </tr>
         `).join('')
-        : '<tr><td colspan="5" class="empty-state">No doctor accounts have been created yet.</td></tr>';
+        : '<tr><td colspan="6" class="empty-state">No doctor accounts have been created yet.</td></tr>';
 
       body.querySelectorAll('[data-remove-doctor]').forEach((button) => {
         button.addEventListener('click', async () => {
@@ -1025,7 +1059,7 @@ async function loadAdminDoctorAccounts() {
       if (error.status === 403) {
         showSessionRecovery(message);
       } else {
-        body.innerHTML = `<tr><td colspan="5" class="empty-state">${UI.escapeHtml(message)}</td></tr>`;
+        body.innerHTML = `<tr><td colspan="6" class="empty-state">${UI.escapeHtml(message)}</td></tr>`;
       }
       UI.showToast(message, 'error');
     }
@@ -1098,7 +1132,7 @@ async function loadAdminDoctorAccounts() {
         Auth.saveSession({ ...adminUser, backendUserId: backendAuth.userId }, backendAuth.token);
         passwordInput.value = '';
         recoveryForm.hidden = true;
-        createButton.disabled = false;
+        await loadHospitalOptions();
         const doctorIdToDelete = pendingDoctorDeleteId;
         pendingDoctorDeleteId = null;
         await renderDoctorAccounts();
@@ -1131,6 +1165,7 @@ async function loadAdminDoctorAccounts() {
             fullName: document.getElementById('doctorAccountName').value.trim(),
             email: document.getElementById('doctorAccountEmail').value.trim().toLowerCase(),
             department: document.getElementById('doctorAccountDepartment').value.trim(),
+            businessId: Number(businessSelect.value),
             temporaryPassword: document.getElementById('doctorAccountPassword').value
           }
         });
@@ -1146,7 +1181,7 @@ async function loadAdminDoctorAccounts() {
         if (error.status === 403) showSessionRecovery(message);
         UI.showToast(message, 'error');
       } finally {
-        submit.disabled = false;
+        submit.disabled = businessSelect.disabled || !Auth.getBackendToken('ADMIN');
         submit.textContent = 'Create doctor account';
       }
     });

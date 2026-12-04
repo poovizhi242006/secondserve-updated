@@ -10,6 +10,7 @@ public class DoctorAccountResponse {
     private String fullName;
     private String email;
     private String department;
+    private String businessName;
     private boolean active;
     private boolean forcePasswordChange;
 }

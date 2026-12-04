@@ -55,6 +55,7 @@
             <div class="admin-doctor-field"><label for="doctorAccountEmail">Doctor email</label><input id="doctorAccountEmail" class="form-control" type="email" maxlength="160" autocomplete="email" autocapitalize="none" spellcheck="false" aria-describedby="doctorAccountEmailHint" required /><small id="doctorAccountEmailHint">The doctor must use this same email to sign in.</small></div>
             <div class="admin-doctor-field"><label for="doctorAccountDepartment">Department</label><input id="doctorAccountDepartment" class="form-control" type="text" maxlength="120" placeholder="Cardiology" /></div>
             <div class="admin-doctor-field"><label for="doctorAccountPassword">Temporary password</label><input id="doctorAccountPassword" class="form-control" type="password" minlength="8" maxlength="128" autocomplete="new-password" required /></div>
+            <div class="admin-doctor-field"><label for="doctorAccountBusinessId">Hospital</label><select id="doctorAccountBusinessId" class="form-control" aria-describedby="doctorAccountHospitalHint" required><option value="">Loading hospitals...</option></select><small id="doctorAccountHospitalHint">Choose the hospital that should manage this doctor and their appointments.</small></div>
           </div>
           <button type="submit" class="btn btn-lime" id="doctorAccountSubmit">Create doctor account</button>
         </form>
@@ -63,7 +64,7 @@
       <section class="panel-card">
         <div class="panel-header"><div><h2>Authorized doctor emails</h2><p>These accounts are the only doctor identities approved by the platform administrator.</p></div></div>
         <div class="table-responsive">
-          <table class="data-table"><thead><tr><th>Doctor</th><th>Email</th><th>Department</th><th>Status</th><th>Action</th></tr></thead><tbody id="adminDoctorAccountsBody"><tr><td colspan="5" class="empty-state">Loading doctor accounts...</td></tr></tbody></table>
+          <table class="data-table"><thead><tr><th>Doctor</th><th>Email</th><th>Department</th><th>Hospital</th><th>Status</th><th>Action</th></tr></thead><tbody id="adminDoctorAccountsBody"><tr><td colspan="6" class="empty-state">Loading doctor accounts...</td></tr></tbody></table>
         </div>
       </section>
     </main>

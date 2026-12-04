@@ -40,7 +40,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       return;
     }
     submit.disabled = true;
-    submit.textContent = 'Changing password...';
+    submit.textContent = 'Securing account...';
     try {
       await BackendApi.request('/doctor/change-password', {
         method: 'POST',
@@ -48,15 +48,16 @@ document.addEventListener('DOMContentLoaded', async () => {
       });
       user.forcePasswordChange = false;
       Auth.updateCurrentUser(user);
+      passwordForm.reset();
       passwordDialog.close();
-      UI.showToast('Password changed successfully.');
+      UI.showToast('Your SecondServe doctor account is secured.');
       await loadAppointments();
     } catch (error) {
       message.textContent = error.message;
       message.hidden = false;
     } finally {
       submit.disabled = false;
-      submit.textContent = 'Change password';
+      submit.textContent = 'Secure my account';
     }
   });
 

@@ -100,12 +100,20 @@
 
   <dialog id="changeDoctorPasswordDialog" class="doctor-password-dialog" aria-labelledby="changeDoctorPasswordTitle">
     <form id="changeDoctorPasswordForm" class="doctor-password-form">
-      <span class="doctor-eyebrow">SECURE YOUR ACCOUNT</span>
-      <h2 id="changeDoctorPasswordTitle">Set your permanent password</h2>
-      <p>You’re signed in with a temporary password. Create a new password to continue to the Doctor Portal.</p>
+      <div class="doctor-password-brand">
+        <span class="brand-mark" aria-hidden="true">+</span>
+        <span>SecondServe<small>DOCTOR PORTAL</small></span>
+      </div>
+      <span class="doctor-eyebrow">FIRST SIGN-IN · ACCOUNT SECURITY</span>
+      <h2 id="changeDoctorPasswordTitle">Create your secure password</h2>
+      <p>Your administrator gave you a temporary password. Replace it now to unlock your SecondServe doctor workspace.</p>
+      <div class="doctor-password-reminder">
+        <strong>One-time setup</strong>
+        <span>Your assigned appointments stay protected until you set a new password.</span>
+      </div>
       <div class="form-group">
         <label for="doctorOldPassword">Current temporary password</label>
-        <input id="doctorOldPassword" class="form-control" type="password" autocomplete="current-password" minlength="8" required />
+        <input id="doctorOldPassword" class="form-control" type="password" autocomplete="current-password" minlength="8" autofocus required />
       </div>
       <div class="form-group">
         <label for="doctorNewPassword">New password</label>
@@ -116,7 +124,7 @@
         <input id="doctorConfirmPassword" class="form-control" type="password" autocomplete="new-password" minlength="8" maxlength="128" required />
       </div>
       <div id="changeDoctorPasswordMessage" class="doctor-dashboard-error" role="alert" hidden></div>
-      <button type="submit" class="btn btn-primary" id="changeDoctorPasswordSubmit">Change password</button>
+      <button type="submit" class="btn btn-primary" id="changeDoctorPasswordSubmit">Secure my account</button>
     </form>
   </dialog>
 

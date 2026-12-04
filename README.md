@@ -17,6 +17,8 @@ The standalone customer and non-doctor demo features still store platform data i
 ### Secure doctor access
 The Doctor Access link opens `frontend/doctor-access.html`. Hospitals authenticate through the backend and submit a doctor profile from Doctors & Staff. The platform admin reviews the profile in Business Verification and can inspect the submitted contact, specialty, and registration details before approving or rejecting it. After approval, the hospital shares the one-time activation link directly; invitation email delivery is not configured. The doctor sets a password and can then sign in. The admin queue and hospital team page refresh review status automatically while open. The API scopes each appointment query to the authenticated doctor's hospital and assigned doctor ID.
 
+Platform admins can also create a doctor account directly from Admin → Doctor Accounts, but must select an active hospital already provisioned in the backend. The hospital signs in once to be provisioned; eligible hospitals with available seats appear in the selector. On the doctor's first sign-in with the temporary password, a required SecondServe-branded prompt asks them to set a new password before appointments load. This password-change step is one-time.
+
 The backend runs locally without installing MySQL: it uses a persistent H2 database at `backend/data/secondserve.mv.db` by default. Keep this file to preserve backend users, invitations, subscriptions, and appointments between restarts. To use MySQL instead, set `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, and `SPRING_DATASOURCE_PASSWORD` in the backend process environment.
 
 ### Persistent database for deployment

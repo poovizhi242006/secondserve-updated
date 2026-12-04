@@ -59,6 +59,8 @@
 @media (min-width: 1px) {
   .doctor-password-dialog {
     width: min(520px, calc(100% - 32px));
+    max-height: calc(100dvh - 32px);
+    overflow-y: auto;
     border: 0;
     border-radius: 20px;
     padding: 0;
@@ -73,8 +75,33 @@
 
   .doctor-password-form {
     display: grid;
-    gap: 16px;
+    gap: 15px;
     padding: 28px;
+  }
+
+  .doctor-password-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--color-navy);
+    font-family: var(--font-display);
+    font-weight: 800;
+  }
+
+  .doctor-password-brand .brand-mark {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    box-shadow: var(--shadow-glow);
+  }
+
+  .doctor-password-brand small {
+    display: block;
+    margin-top: 2px;
+    color: var(--color-text-muted);
+    font-family: var(--font-sans);
+    font-size: 0.62rem;
+    letter-spacing: 0.12em;
   }
 
   .doctor-password-form h2 {
@@ -82,6 +109,22 @@
   }
 
   .doctor-password-form p {
-    margin: -8px 0 4px;
+    margin: -8px 0 0;
+  }
+
+  .doctor-password-reminder {
+    display: grid;
+    gap: 4px;
+    padding: 12px 14px;
+    border: 1px solid var(--color-border);
+    border-left: 3px solid var(--color-lime);
+    border-radius: 12px;
+    background: var(--color-rose-tint);
+    color: var(--color-text-secondary);
+    font-size: 0.84rem;
+  }
+
+  .doctor-password-reminder strong {
+    color: var(--color-navy);
   }
 }
