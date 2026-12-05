@@ -6,6 +6,15 @@ function dispatchDatabaseUpdate(state) {
   window.dispatchEvent(new CustomEvent('secondserve:db-updated', { detail: state }));
 }
 
+const FIRESTORE_PROTECTED_COLLECTIONS = [
+  'businesses',
+  'services',
+  'slots',
+  'bookings',
+  'waitlist',
+  'offers'
+];
+
 const BackendApi = {
   async request(path, options = {}) {
     const headers = {};
@@ -120,17 +129,57 @@ const FirebaseBridge = {
     this.db.collection('secondserve_state').doc('live_db').onSnapshot(
       (snap) => {
         if (!snap.exists) return;
-        const cloudData = snap.data();
-        delete cloudData.updatedAt;
-        const nextStr = JSON.stringify(cloudData);
-        const prevStr = localStorage.getItem(APP_CONFIG.STORAGE_KEYS.DB_STATE);
-        if (nextStr !== prevStr) {
-          localStorage.setItem(APP_CONFIG.STORAGE_KEYS.DB_STATE, nextStr);
-          dispatchDatabaseUpdate(cloudData);
-        }
+        this.applyCloudState(snap.data());
       },
       (err) => console.warn('Firestore realtime listener warning:', err.message)
     );
+  },
+
+  applyCloudState(cloudData) {
+    const stateKey = APP_CONFIG.STORAGE_KEYS.DB_STATE;
+    const localValue = localStorage.getItem(stateKey);
+    let localState = null;
+    if (localValue) {
+      try {
+        localState = JSON.parse(localValue);
+      } catch (error) {
+        console.warn('Saved browser data could not be read before cloud sync:', error);
+      }
+    }
+
+    const cloudState = { ...cloudData };
+    const remoteResetAt = Date.parse(cloudState.resetAt || '');
+    const localResetAt = Date.parse(localState?.resetAt || '');
+    const explicitNewerReset = Number.isFinite(remoteResetAt) && remoteResetAt > (Number.isFinite(localResetAt) ? localResetAt : 0);
+    const cloudWouldEmptySavedData = !explicitNewerReset && localState &&
+      FIRESTORE_PROTECTED_COLLECTIONS.some((collection) =>
+        Array.isArray(localState[collection]) &&
+        localState[collection].length > 0 &&
+        (!Array.isArray(cloudState[collection]) || cloudState[collection].length === 0)
+      );
+
+    if (cloudWouldEmptySavedData) {
+      console.warn('Firestore returned empty portal data; keeping the populated browser data and restoring the cloud copy.');
+      this.pushToCloud(localState);
+      return localState;
+    }
+
+    if (localState && Array.isArray(cloudState.users) && Array.isArray(localState.users)) {
+      const localUsers = new Map(localState.users.map((user) => [String(user.id), user]));
+      cloudState.users = cloudState.users.map((user) => {
+        const localUser = localUsers.get(String(user.id));
+        return localUser && localUser.password && !user.password
+          ? { ...user, password: localUser.password }
+          : user;
+      });
+    }
+
+    const nextStr = JSON.stringify(cloudState);
+    if (nextStr !== localValue) {
+      localStorage.setItem(stateKey, nextStr);
+      dispatchDatabaseUpdate(cloudState);
+    }
+    return cloudState;
   },
 
   async pushToCloud(state) {
@@ -174,15 +223,7 @@ const FirebaseBridge = {
         'Firebase sync timed out.'
       );
       if (snap.exists) {
-        const cloudData = snap.data();
-        delete cloudData.updatedAt;
-        const nextStr = JSON.stringify(cloudData);
-        const prevStr = localStorage.getItem(APP_CONFIG.STORAGE_KEYS.DB_STATE);
-        if (nextStr !== prevStr) {
-          localStorage.setItem(APP_CONFIG.STORAGE_KEYS.DB_STATE, nextStr);
-          dispatchDatabaseUpdate(cloudData);
-        }
-        return cloudData;
+        return this.applyCloudState(snap.data());
       }
     } catch (err) {
       console.warn('Firestore fetch warning:', err.message);
@@ -248,6 +289,7 @@ const MockBackend = {
   async resetToCleanDatabase() {
     const current = this.init();
     const admin = (current.users || []).find((user) => user.id === current.adminUserId && user.role === 'ADMIN');
+    const previousResetAt = Date.parse(current.resetAt || '');
     const clean = {
       users: admin ? [admin] : [],
       adminUserId: admin ? admin.id : null,
@@ -262,7 +304,8 @@ const MockBackend = {
       platformExpenses: [],
       subscriptionPayments: [],
       patientFeedback: [],
-      supportTickets: []
+      supportTickets: [],
+      resetAt: new Date(Math.max(Date.now(), Number.isFinite(previousResetAt) ? previousResetAt + 1 : 0)).toISOString()
     };
     localStorage.setItem(APP_CONFIG.STORAGE_KEYS.DB_STATE, JSON.stringify(clean));
     dispatchDatabaseUpdate(clean);
