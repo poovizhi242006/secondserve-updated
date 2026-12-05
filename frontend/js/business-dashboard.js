@@ -992,24 +992,6 @@ function renderHospitalDashboardPage(db, business) {
     if (arrow) arrow.textContent = complete ? '✓' : '→';
   });
 
-  const teamList = document.getElementById('hospitalDashboardTeamList');
-  if (teamList) {
-    teamList.innerHTML = team && team.length
-      ? team.slice(0, 4).map((member) => `
-          <div class="hospital-doctor-preview">
-            <span class="hospital-doctor-avatar" aria-hidden="true">${UI.escapeHtml(member.name.slice(0, 2).toUpperCase())}</span>
-            <span class="hospital-doctor-details">
-              <strong>${UI.escapeHtml(member.name)}</strong>
-              <small>${UI.escapeHtml(member.department)} · ${member.status === 'ACTIVE' ? 'Active' : 'Invitation pending'}</small>
-            </span>
-            <span class="badge ${member.status === 'ACTIVE' ? 'badge-lime' : 'badge-coral'}">${member.status === 'ACTIVE' ? 'ACTIVE' : 'INVITED'}</span>
-          </div>
-        `).join('')
-      : team
-        ? '<p class="empty-state">Your care team is ready to set up. Invite your first doctor to get started.</p>'
-        : '<p class="empty-state">Team invitation data is unavailable.</p>';
-  }
-
   const responseBody = document.getElementById('hospitalRecentResponses');
   if (responseBody) {
     const recentOffers = db.offers
