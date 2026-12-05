@@ -284,6 +284,24 @@ const Auth = {
     }
   },
 
+  async loginProvider(email, password) {
+    try {
+      const backendAuth = await BackendApi.login(email.trim().toLowerCase(), password);
+      if (backendAuth.role === 'DOCTOR') {
+        return this.startBackendSession(backendAuth);
+      }
+      if (backendAuth.role !== 'BUSINESS' && backendAuth.role !== 'ADMIN') {
+        return { ok: false, message: 'This account is not authorized for provider access.' };
+      }
+    } catch (error) {
+      if (error.status !== 401) {
+        return { ok: false, message: `Secure provider sign-in failed: ${error.message}` };
+      }
+    }
+
+    return this.login(email, password, 'BUSINESS');
+  },
+
   startBackendSession(backendAuth) {
     const user = {
       id: backendAuth.userId,
@@ -591,9 +609,7 @@ const Auth = {
 
   getLoginUrl(role) {
     const depth = window.location.pathname.includes('/portals/') ? '../../' : '';
-    if (role === 'BUSINESS') return `${depth}business-login.html`;
-    if (role === 'DOCTOR') return `${depth}doctor-access.html`;
-    if (role === 'ADMIN') return `${depth}admin-login.html`;
+    if (role === 'BUSINESS' || role === 'DOCTOR' || role === 'ADMIN') return `${depth}business-login.html`;
     return `${depth}login.html`;
   },
 

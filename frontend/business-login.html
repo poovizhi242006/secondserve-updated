@@ -30,7 +30,7 @@
       </div>
       <div class="auth-metric-card">
         <div class="auth-metric-kicker">FOR HOSPITALS &amp; PROVIDERS</div>
-        <div class="auth-metric-copy">Use your hospital or provider email. Doctor accounts require hospital invitations and are not active in this prototype.</div>
+        <div class="auth-metric-copy">Sign in with your hospital, doctor, or designated administrator email. You will be sent to the portal for your account.</div>
       </div>
     </aside>
 
@@ -49,9 +49,9 @@
 
       <section class="auth-card">
         <div class="auth-card-header">
-          <span class="auth-card-eyebrow">HOSPITAL / PROVIDER ACCESS</span>
-          <h2>Hospital &amp; provider sign in</h2>
-          <p>Continue to your hospital or provider workspace. Platform admin credentials open the admin console.</p>
+          <span class="auth-card-eyebrow">ADMIN / DOCTOR / HOSPITAL ACCESS</span>
+          <h2>Sign in to your SecondServe portal</h2>
+          <p>Use your own authorized email and password. We’ll open the correct admin, doctor, or hospital portal automatically.</p>
         </div>
         <div id="authErrorBox" class="auth-error-box" role="alert" hidden></div>
         <button type="button" id="googleRealLoginBtn" class="google-auth-button">
@@ -66,7 +66,7 @@
         <div class="auth-divider"><span>OR USE YOUR EMAIL</span></div>
         <form id="loginForm">
           <div class="form-group">
-            <label for="loginEmail">Admin or business email</label>
+            <label for="loginEmail">Email address</label>
             <input id="loginEmail" class="form-control" type="email" placeholder="you@clinic.com" autocomplete="email" required />
           </div>
           <div class="form-group">
@@ -79,10 +79,10 @@
               <button type="button" id="togglePasswordBtn" class="auth-password-toggle">SHOW</button>
             </div>
           </div>
-          <button type="submit" id="loginSubmitBtn" class="btn btn-primary auth-submit">Enter Business Portal</button>
+          <button type="submit" id="loginSubmitBtn" class="btn btn-primary auth-submit">Continue to Portal</button>
         </form>
         <div class="auth-footer-link">New provider? <a href="register.html?role=BUSINESS">Create a business account</a></div>
-        <div class="auth-portal-links"><a href="doctor-access.html">Doctor sign in</a><a href="login.html">Customer sign in</a></div>
+        <div class="auth-portal-links"><a href="login.html">Customer sign in</a></div>
       </section>
     </main>
   </div>

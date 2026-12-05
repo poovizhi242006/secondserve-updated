@@ -128,8 +128,8 @@ document.addEventListener('DOMContentLoaded', () => {
       loginEmail.addEventListener('input', () => {
         loginSubmitButton.textContent =
           loginEmail.value.trim().toLowerCase() === APP_CONFIG.ADMIN_EMAIL.toLowerCase()
-            ? 'Enter Admin Portal'
-            : 'Enter Business Portal';
+            ? 'Open Admin Portal'
+            : 'Continue to Portal';
       });
     }
 
@@ -147,7 +147,9 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       try {
-        const res = await Auth.login(email, password, portalRole);
+        const res = portalRole === 'BUSINESS'
+          ? await Auth.loginProvider(email, password)
+          : await Auth.login(email, password, portalRole);
         if (!res.ok) {
           showAuthError(res.message || 'Sign in failed. Please check your details and try again.');
           return;
