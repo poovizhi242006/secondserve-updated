@@ -601,7 +601,7 @@ const Auth = {
   getPortalUrl(role) {
     const depth = window.location.pathname.includes('/portals/') ? '../../' : '';
     if (role === 'BUSINESS') return `${depth}portals/business/hospital-dashboard.html`;
-    if (role === 'DOCTOR') return `${depth}portals/doctor/dashboard.html`;
+    if (role === 'DOCTOR') return `${depth}portals/business/hospital-dashboard.html`;
     if (role === 'CUSTOMER') return `${depth}portals/customer/dashboard.html`;
     if (role === 'ADMIN') return `${depth}portals/admin/dashboard.html`;
     return `${depth}index.html`;

@@ -11,9 +11,10 @@
   <link rel="stylesheet" href="../../css/reset.css" />
   <link rel="stylesheet" href="../../css/components.css" />
   <link rel="stylesheet" href="../../css/dashboard.css" />
+  <link rel="stylesheet" href="../../css/doctor-dashboard.css" />
 </head>
 <body data-page="business-hospital-dashboard">
-  <div class="app-shell">
+  <div id="hospitalAdminWorkspace" class="app-shell role-workspace" hidden>
     <aside class="sidebar">
       <div>
         <a href="../../index.html" class="brand-logo">
@@ -169,6 +170,115 @@
     </main>
   </div>
 
+  <div id="doctorWorkspace" class="app-shell doctor-app-shell role-workspace" hidden>
+    <aside class="sidebar">
+      <div>
+        <a href="../../index.html" class="brand-logo">
+          <span class="brand-mark" aria-hidden="true">+</span>
+          <span>SecondServe</span>
+        </a>
+        <nav class="sidebar-nav" aria-label="Doctor navigation">
+          <span class="sidebar-label">Doctor Portal</span>
+          <a href="hospital-dashboard.html" class="nav-item is-active" aria-current="page">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="m9 15 2 2 4-4"/></svg>
+            <span>My appointments</span>
+          </a>
+        </nav>
+      </div>
+      <div class="sidebar-footer">
+        <div class="user-chip">
+          <div class="user-avatar" id="doctorSidebarAvatar">DR</div>
+          <div class="user-meta">
+            <strong id="doctorSidebarName">Doctor</strong>
+            <span id="doctorSidebarDepartment">Care team</span>
+          </div>
+        </div>
+        <button type="button" class="btn-logout" id="doctorLogoutBtn">Sign Out</button>
+      </div>
+    </aside>
+
+    <main class="main-workspace doctor-workspace">
+      <div class="page-header doctor-page-header">
+        <div>
+          <span class="doctor-eyebrow">HOSPITAL CARE TEAM</span>
+          <h1 id="doctorWelcome">Your appointments</h1>
+          <p id="doctorHospitalName">Loading your hospital workspace...</p>
+        </div>
+        <button type="button" class="btn btn-outline" id="doctorRefreshBtn">Refresh appointments</button>
+      </div>
+
+      <section class="doctor-kpi-grid" aria-label="Appointment summary">
+        <article class="kpi-card kpi-card-highlight">
+          <div class="kpi-label">UPCOMING</div>
+          <div class="kpi-value" id="doctorUpcomingCount">—</div>
+          <div class="kpi-sub">Appointments assigned to you</div>
+        </article>
+        <article class="kpi-card">
+          <div class="kpi-label">TODAY</div>
+          <div class="kpi-value" id="doctorTodayCount">—</div>
+          <div class="kpi-sub">Scheduled for today</div>
+        </article>
+        <article class="kpi-card">
+          <div class="kpi-label">AWAITING CONFIRMATION</div>
+          <div class="kpi-value" id="doctorPendingCount">—</div>
+          <div class="kpi-sub">Requests from patients</div>
+        </article>
+      </section>
+
+      <section class="panel-card doctor-appointments-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Assigned appointments</h2>
+            <p>Only appointments assigned to your active hospital account are shown.</p>
+          </div>
+          <span class="badge badge-lime">SERVER VERIFIED</span>
+        </div>
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr><th>Patient</th><th>Service</th><th>Date &amp; time</th><th>Status</th></tr>
+            </thead>
+            <tbody id="doctorAppointmentsBody">
+              <tr><td colspan="4" class="empty-state">Loading your appointments...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+      <p class="doctor-security-note">Access is enforced by the SecondServe API using your authenticated doctor account and hospital membership.</p>
+      <div id="doctorDashboardError" class="doctor-dashboard-error" role="alert" hidden></div>
+    </main>
+
+    <dialog id="changeDoctorPasswordDialog" class="doctor-password-dialog" aria-labelledby="changeDoctorPasswordTitle">
+      <form id="changeDoctorPasswordForm" class="doctor-password-form">
+        <div class="doctor-password-brand">
+          <span class="brand-mark" aria-hidden="true">+</span>
+          <span>SecondServe<small>DOCTOR PORTAL</small></span>
+        </div>
+        <span class="doctor-eyebrow">FIRST SIGN-IN · ACCOUNT SECURITY</span>
+        <h2 id="changeDoctorPasswordTitle">Create your secure password</h2>
+        <p>Your administrator gave you a temporary password. Replace it now to unlock your SecondServe doctor workspace.</p>
+        <div class="doctor-password-reminder">
+          <strong>One-time setup</strong>
+          <span>Your assigned appointments stay protected until you set a new password.</span>
+        </div>
+        <div class="form-group">
+          <label for="doctorOldPassword">Current temporary password</label>
+          <input id="doctorOldPassword" class="form-control" type="password" autocomplete="current-password" minlength="8" autofocus required />
+        </div>
+        <div class="form-group">
+          <label for="doctorNewPassword">New password</label>
+          <input id="doctorNewPassword" class="form-control" type="password" autocomplete="new-password" minlength="8" maxlength="128" required />
+        </div>
+        <div class="form-group">
+          <label for="doctorConfirmPassword">Confirm new password</label>
+          <input id="doctorConfirmPassword" class="form-control" type="password" autocomplete="new-password" minlength="8" maxlength="128" required />
+        </div>
+        <div id="changeDoctorPasswordMessage" class="doctor-dashboard-error" role="alert" hidden></div>
+        <button type="submit" class="btn btn-primary" id="changeDoctorPasswordSubmit">Secure my account</button>
+      </form>
+    </dialog>
+  </div>
+
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -177,5 +287,6 @@
   <script src="../../js/api.js"></script>
   <script src="../../js/auth.js"></script>
   <script src="../../js/business-dashboard.js"></script>
+  <script src="../../js/doctor-dashboard.js"></script>
 </body>
 </html>

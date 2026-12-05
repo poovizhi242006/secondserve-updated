@@ -1,6 +1,11 @@
+.role-workspace[hidden] {
+  display: none !important;
+}
+
 .doctor-workspace {
   max-width: 1440px;
-  margin: 0 auto;
+  margin-left: var(--sidebar-width);
+  margin-right: auto;
 }
 
 .doctor-page-header {
@@ -56,6 +61,15 @@
     align-items: flex-start;
   }
 }
+
+@media (max-width: 900px) {
+  .doctor-workspace {
+    width: 100%;
+    margin-left: 0;
+    margin-right: 0;
+  }
+}
+
 @media (min-width: 1px) {
   .doctor-password-dialog {
     width: min(520px, calc(100% - 32px));

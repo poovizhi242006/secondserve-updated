@@ -1,6 +1,24 @@
 document.addEventListener('DOMContentLoaded', async () => {
+  const isSharedHospitalPage = document.body.dataset.page === 'business-hospital-dashboard';
+  const activeRole = sessionStorage.getItem(APP_CONFIG.STORAGE_KEYS.ACTIVE_ROLE);
+  const doctorSession = Auth.getStoredSession('DOCTOR');
+  const businessSession = Auth.getStoredSession('BUSINESS');
+  const doctorIsActive = activeRole === 'DOCTOR' ||
+    (!activeRole && doctorSession?.user && !businessSession?.user);
+  if (document.body.dataset.page === 'doctor-dashboard' && doctorIsActive) {
+    window.location.replace(Auth.getPortalUrl('DOCTOR'));
+    return;
+  }
+  if (isSharedHospitalPage && !doctorIsActive) return;
+
   const user = Auth.requireRole('DOCTOR');
   if (!user) return;
+
+  const doctorWorkspace = document.getElementById('doctorWorkspace');
+  const hospitalWorkspace = document.getElementById('hospitalAdminWorkspace');
+  if (doctorWorkspace) doctorWorkspace.hidden = false;
+  if (hospitalWorkspace) hospitalWorkspace.hidden = true;
+  document.title = 'Doctor Dashboard — SecondServe';
 
   const name = document.getElementById('doctorSidebarName');
   const avatar = document.getElementById('doctorSidebarAvatar');
