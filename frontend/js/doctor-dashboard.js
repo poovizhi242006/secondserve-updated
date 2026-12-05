@@ -1,40 +1,43 @@
 document.addEventListener('DOMContentLoaded', async () => {
-  const isSharedHospitalPage = document.body.dataset.page === 'business-hospital-dashboard';
   const activeRole = sessionStorage.getItem(APP_CONFIG.STORAGE_KEYS.ACTIVE_ROLE);
   const doctorSession = Auth.getStoredSession('DOCTOR');
   const businessSession = Auth.getStoredSession('BUSINESS');
   const doctorIsActive = activeRole === 'DOCTOR' ||
     (!activeRole && doctorSession?.user && !businessSession?.user);
-  if (document.body.dataset.page === 'doctor-dashboard' && doctorIsActive) {
-    window.location.replace(Auth.getPortalUrl('DOCTOR'));
+
+  if (document.body.dataset.page === 'doctor-dashboard') {
+    if (doctorIsActive) window.location.replace(Auth.getPortalUrl('DOCTOR'));
+    else Auth.requireRole('DOCTOR');
     return;
   }
-  if (isSharedHospitalPage && !doctorIsActive) return;
+  if (!doctorIsActive) return;
 
   const user = Auth.requireRole('DOCTOR');
   if (!user) return;
 
-  const doctorWorkspace = document.getElementById('doctorWorkspace');
-  const hospitalWorkspace = document.getElementById('hospitalAdminWorkspace');
-  if (doctorWorkspace) doctorWorkspace.hidden = false;
-  if (hospitalWorkspace) hospitalWorkspace.hidden = true;
-  document.title = 'Doctor Dashboard — SecondServe';
+  document.title = 'Hospital Dashboard — SecondServe';
 
-  const name = document.getElementById('doctorSidebarName');
-  const avatar = document.getElementById('doctorSidebarAvatar');
-  const department = document.getElementById('doctorSidebarDepartment');
-  const hospital = document.getElementById('doctorHospitalName');
-  const welcome = document.getElementById('doctorWelcome');
+  document.getElementById('doctorWorkspace').hidden = false;
+  document.querySelectorAll('.doctor-hidden').forEach((item) => { item.hidden = true; });
+  document.getElementById('doctorRefreshBtn').hidden = false;
+
+  const name = document.getElementById('sidebarUserName');
+  const avatar = document.getElementById('sidebarAvatar');
+  const department = document.getElementById('sidebarBizName');
+  const hospital = document.getElementById('hospitalDashboardDescription');
+  const welcome = document.getElementById('hospitalDashboardName');
+  const kicker = document.getElementById('hospitalDashboardKicker');
   const errorBox = document.getElementById('doctorDashboardError');
   const tbody = document.getElementById('doctorAppointmentsBody');
 
   name.textContent = user.fullName;
   avatar.textContent = user.fullName.slice(0, 2).toUpperCase();
-  department.textContent = user.department || 'Doctor account';
+  department.textContent = user.businessName || user.department || 'Doctor account';
   hospital.textContent = user.businessName || 'Your hospital';
   welcome.textContent = `Welcome, ${user.fullName.split(' ')[0]}`;
+  kicker.textContent = 'HOSPITAL CARE TEAM';
 
-  document.getElementById('doctorLogoutBtn').addEventListener('click', () => Auth.logout());
+  document.getElementById('logoutBtn').addEventListener('click', () => Auth.logout());
   document.getElementById('doctorRefreshBtn').addEventListener('click', loadAppointments);
   const passwordDialog = document.getElementById('changeDoctorPasswordDialog');
   const passwordForm = document.getElementById('changeDoctorPasswordForm');

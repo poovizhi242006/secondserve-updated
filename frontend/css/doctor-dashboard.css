@@ -1,11 +1,10 @@
-.role-workspace[hidden] {
+.role-workspace[hidden],
+.doctor-hidden[hidden] {
   display: none !important;
 }
 
-.doctor-workspace {
-  max-width: 1440px;
-  margin-left: var(--sidebar-width);
-  margin-right: auto;
+body[data-page="business-hospital-dashboard"] .doctor-workspace {
+  margin-top: 24px;
 }
 
 .doctor-page-header {
@@ -59,14 +58,6 @@
 
   .doctor-page-header {
     align-items: flex-start;
-  }
-}
-
-@media (max-width: 900px) {
-  .doctor-workspace {
-    width: 100%;
-    margin-left: 0;
-    margin-right: 0;
   }
 }
 

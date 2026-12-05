@@ -21,15 +21,17 @@ document.addEventListener('DOMContentLoaded', () => {
   if (doctorIsActive) {
     if (document.body.dataset.page !== 'business-hospital-dashboard') {
       window.location.replace(Auth.getPortalUrl('DOCTOR'));
+      return;
     }
+    const hospitalWorkspace = document.getElementById('hospitalAdminWorkspace');
+    if (hospitalWorkspace) hospitalWorkspace.hidden = false;
+    document.querySelectorAll('.doctor-hidden').forEach((item) => { item.hidden = true; });
     return;
   }
   const user = Auth.requireRole('BUSINESS');
   if (!user) return;
   const hospitalWorkspace = document.getElementById('hospitalAdminWorkspace');
   if (hospitalWorkspace) hospitalWorkspace.hidden = false;
-  const doctorWorkspace = document.getElementById('doctorWorkspace');
-  if (doctorWorkspace) doctorWorkspace.hidden = true;
   const cachedDb = MockBackend.init();
   const findBusiness = (db) => db.businesses.find(
     (business) => business.ownerUserId === user.id || business.ownerId === user.id || business.id === user.businessId
