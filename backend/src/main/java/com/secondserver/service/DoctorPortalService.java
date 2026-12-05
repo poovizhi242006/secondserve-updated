@@ -32,6 +32,7 @@ public class DoctorPortalService {
     private final DoctorInvitationRepository invitationRepository;
     private final AppointmentSlotRepository slotRepository;
     private final DemoMode demoMode;
+    private final HospitalAccessService hospitalAccessService;
 
     @Transactional
     public DoctorInviteResponse inviteDoctor(String businessEmail, DoctorInviteRequest request) {
@@ -394,12 +395,7 @@ public class DoctorPortalService {
     }
 
     private User requireBusiness(String email) {
-        User business = userRepository.findByEmail(email.toLowerCase(Locale.ROOT))
-                .orElseThrow(() -> new IllegalArgumentException("Hospital account not found."));
-        if (business.getRole() != Role.BUSINESS || !business.isActive()) {
-            throw new IllegalArgumentException("Hospital access is inactive.");
-        }
-        return business;
+        return hospitalAccessService.requireHospital(email);
     }
 
     private User lockBusiness(User business) {

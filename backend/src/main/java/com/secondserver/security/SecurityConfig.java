@@ -34,11 +34,11 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                 .requestMatchers("/api/auth/**", "/api/slots/available", "/api/payments/**").permitAll()
-                .requestMatchers("/api/business/**").hasRole("BUSINESS")
+                .requestMatchers("/api/business/**").hasAnyRole("BUSINESS", "DOCTOR")
                 .requestMatchers("/api/doctor/**").hasRole("DOCTOR")
                 .requestMatchers("/api/admin/**").hasRole("ADMIN")
                 .requestMatchers("/api/waitlist/my", "/api/waitlist/join/**").hasRole("CUSTOMER")
-                .requestMatchers("/api/waitlist/business/**").hasRole("BUSINESS")
+                .requestMatchers("/api/waitlist/business/**").hasAnyRole("BUSINESS", "DOCTOR")
                 .requestMatchers("/api/slots/**").authenticated()
                 .anyRequest().authenticated()
             )

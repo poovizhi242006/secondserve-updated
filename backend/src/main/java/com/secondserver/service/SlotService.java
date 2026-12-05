@@ -20,12 +20,11 @@ public class SlotService {
     private final AppointmentSlotRepository slotRepository;
     private final UserRepository userRepository;
     private final DemoMode demoMode;
+    private final HospitalAccessService hospitalAccessService;
 
     public AppointmentSlot createSlot(String businessEmail, SlotRequest request) {
-        User business = userRepository.findByEmail(businessEmail)
-                .orElseThrow(() -> new IllegalArgumentException("Hospital account not found."));
-        if (business.getRole() != Role.BUSINESS || !business.isActive() ||
-                (!demoMode.isEnabled() && !"ACTIVE".equalsIgnoreCase(business.getSubscriptionStatus()))) {
+        User business = hospitalAccessService.requireHospital(businessEmail);
+        if (!demoMode.isEnabled() && !"ACTIVE".equalsIgnoreCase(business.getSubscriptionStatus())) {
             throw new IllegalArgumentException("An active hospital subscription is required.");
         }
 
@@ -63,9 +62,8 @@ public class SlotService {
     }
 
     public List<AppointmentSlot> getSlotsByBusiness(Long businessId, String businessEmail) {
-        User business = userRepository.findByEmail(businessEmail)
-                .orElseThrow(() -> new IllegalArgumentException("Hospital account not found."));
-        if (business.getRole() != Role.BUSINESS || !business.getId().equals(businessId)) {
+        User business = hospitalAccessService.requireHospital(businessEmail);
+        if (!business.getId().equals(businessId)) {
             throw new IllegalArgumentException("Hospital slots were not found.");
         }
         return slotRepository.findByBusinessIdOrderBySlotTimeAsc(businessId);
@@ -94,9 +92,8 @@ public class SlotService {
     public AppointmentSlot cancelSlot(Long slotId, String businessEmail) {
         AppointmentSlot slot = slotRepository.findById(slotId)
                 .orElseThrow(() -> new IllegalArgumentException("Slot not found."));
-        User business = userRepository.findByEmail(businessEmail)
-                .orElseThrow(() -> new IllegalArgumentException("Hospital account not found."));
-        if (business.getRole() != Role.BUSINESS || !business.getId().equals(slot.getBusinessId())) {
+        User business = hospitalAccessService.requireHospital(businessEmail);
+        if (!business.getId().equals(slot.getBusinessId())) {
             throw new IllegalArgumentException("Slot not found.");
         }
 

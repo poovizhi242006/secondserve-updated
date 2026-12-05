@@ -17,6 +17,7 @@ public class WaitlistService {
 
     private final WaitlistRepository waitlistRepository;
     private final UserRepository userRepository;
+    private final HospitalAccessService hospitalAccessService;
 
     public WaitlistEntry joinWaitlist(String customerEmail, Long businessId, String desiredService) {
         User customer = userRepository.findByEmail(customerEmail)
@@ -42,9 +43,8 @@ public class WaitlistService {
     }
 
     public List<WaitlistEntry> getBusinessWaitlist(Long businessId, String businessEmail) {
-        User business = userRepository.findByEmail(businessEmail)
-                .orElseThrow(() -> new IllegalArgumentException("Hospital account not found."));
-        if (business.getRole() != Role.BUSINESS || !business.getId().equals(businessId)) {
+        User business = hospitalAccessService.requireHospital(businessEmail);
+        if (!business.getId().equals(businessId)) {
             throw new IllegalArgumentException("Hospital waitlist was not found.");
         }
         return waitlistRepository.findByBusinessIdAndActiveTrueOrderByPriorityScoreDescJoinedAtAsc(businessId);

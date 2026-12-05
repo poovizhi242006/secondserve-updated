@@ -12,31 +12,48 @@ let missingHospitalWorkspaceNotified = false;
 let hospitalAppointmentSyncDisabled = false;
 let missingHospitalAccountNotified = false;
 
-document.addEventListener('DOMContentLoaded', () => {
+function getBusinessPortalUser() {
   const activeRole = sessionStorage.getItem(APP_CONFIG.STORAGE_KEYS.ACTIVE_ROLE);
   const doctorSession = Auth.getStoredSession('DOCTOR');
   const businessSession = Auth.getStoredSession('BUSINESS');
   const doctorIsActive = activeRole === 'DOCTOR' ||
     (!activeRole && doctorSession?.user && !businessSession?.user);
-  if (doctorIsActive) {
-    if (document.body.dataset.page !== 'business-hospital-dashboard') {
-      window.location.replace(Auth.getPortalUrl('DOCTOR'));
-      return;
-    }
-    const hospitalWorkspace = document.getElementById('hospitalAdminWorkspace');
-    if (hospitalWorkspace) hospitalWorkspace.hidden = false;
-    document.querySelectorAll('.doctor-hidden').forEach((item) => { item.hidden = true; });
-    return;
-  }
-  const user = Auth.requireRole('BUSINESS');
+  return Auth.requireRole(doctorIsActive ? 'DOCTOR' : 'BUSINESS');
+}
+
+function getBusinessPortalToken() {
+  const user = getBusinessPortalUser();
+  return user ? Auth.getBackendToken(user.role) : null;
+}
+
+function findPortalBusiness(db, user) {
+  const businessById = db.businesses.find((business) =>
+    String(business.id) === String(user.businessId)
+  );
+  if (businessById) return businessById;
+
+  const ownedBusiness = user.role === 'BUSINESS'
+    ? db.businesses.find((business) =>
+        business.ownerUserId === user.id || business.ownerId === user.id
+      )
+    : undefined;
+  if (ownedBusiness) return ownedBusiness;
+
+  const normalizedHospitalName = String(user.businessName || '').trim().toLowerCase();
+  return user.role === 'DOCTOR' && normalizedHospitalName
+    ? db.businesses.find((business) =>
+        String(business.name || '').trim().toLowerCase() === normalizedHospitalName
+      )
+    : undefined;
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  const user = getBusinessPortalUser();
   if (!user) return;
   const hospitalWorkspace = document.getElementById('hospitalAdminWorkspace');
   if (hospitalWorkspace) hospitalWorkspace.hidden = false;
   const cachedDb = MockBackend.init();
-  const findBusiness = (db) => db.businesses.find(
-    (business) => business.ownerUserId === user.id || business.ownerId === user.id || business.id === user.businessId
-  );
-  let cachedBusiness = findBusiness(cachedDb);
+  let cachedBusiness = findPortalBusiness(cachedDb, user);
   let initialSyncComplete = false;
   let teamRefreshStarted = false;
   hydrateSidebar(user, cachedBusiness);
@@ -72,7 +89,7 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   const renderUpdatedDatabase = (updatedDb) => {
-    cachedBusiness = findBusiness(updatedDb);
+    cachedBusiness = findPortalBusiness(updatedDb, user);
     if (cachedBusiness || initialSyncComplete) renderBusinessPortal(updatedDb);
     else hydrateSidebar(user, null);
     scheduleHospitalAppointmentSync(updatedDb, cachedBusiness);
@@ -99,7 +116,7 @@ document.addEventListener('DOMContentLoaded', () => {
     try {
       const db = await MockBackend.syncNow();
       initialSyncComplete = true;
-      cachedBusiness = findBusiness(db);
+      cachedBusiness = findPortalBusiness(db, user);
       renderBusinessPortal(db);
       startTeamRefresh();
       if (!cachedBusiness) return;
@@ -127,14 +144,11 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 function renderBusinessPortal(updatedDb) {
-  const user = Auth.requireRole('BUSINESS');
+  const user = getBusinessPortalUser();
   if (!user) return;
 
   const db = updatedDb || MockBackend.init();
-  const business =
-    db.businesses.find(
-      (b) => b.ownerUserId === user.id || b.ownerId === user.id || b.id === user.businessId
-    );
+  const business = findPortalBusiness(db, user);
 
   hydrateSidebar(user, business);
   if (!business) {
@@ -845,7 +859,7 @@ function readLegacyHospitalTeam(businessId) {
 }
 
 function readHospitalTeam(businessId) {
-  if (!Auth.getBackendToken('BUSINESS')) return [];
+  if (!getBusinessPortalToken()) return [];
   const savedTeam = sessionStorage.getItem(getHospitalTeamCacheKey(businessId));
   if (!savedTeam) return [];
   try {
@@ -865,7 +879,7 @@ function saveHospitalTeam(businessId, team) {
 
 async function refreshHospitalTeamFromBackend(business) {
   if (!business) return;
-  if (!Auth.getBackendToken('BUSINESS')) {
+  if (!getBusinessPortalToken()) {
     throw new Error('Sign in through the secure hospital portal to load doctor access.');
   }
   const response = await BackendApi.request('/business/team');
@@ -887,7 +901,7 @@ async function refreshHospitalTeamFromBackend(business) {
 }
 
 async function syncHospitalAppointmentsToBackend(db, business) {
-  if (hospitalAppointmentSyncDisabled || !business || !Auth.getBackendToken('BUSINESS')) return;
+  if (hospitalAppointmentSyncDisabled || !business || !getBusinessPortalToken()) return;
   const latestBookings = new Map();
   db.bookings
     .filter((booking) =>
@@ -2338,7 +2352,7 @@ function renderWaitlistPage(db, business) {
         booking.status = 'CONFIRMED';
         booking.providerConfirmed = true;
         booking.providerConfirmedAt = new Date().toISOString();
-        booking.providerConfirmedBy = Auth.requireRole('BUSINESS')?.id || null;
+        booking.providerConfirmedBy = getBusinessPortalUser()?.id || null;
         const acceptedSlot = latestDb.slots.find((slot) => slot.id === offer.slotId);
         if (acceptedSlot) acceptedSlot.status = 'BOOKED';
         latestDb.notifications.push({
