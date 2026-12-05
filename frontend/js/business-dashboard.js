@@ -12,34 +12,23 @@ let missingHospitalWorkspaceNotified = false;
 let hospitalAppointmentSyncDisabled = false;
 let missingHospitalAccountNotified = false;
 
-document.addEventListener('DOMContentLoaded', async () => {
+document.addEventListener('DOMContentLoaded', () => {
   const user = Auth.requireRole('BUSINESS');
   if (!user) return;
   const cachedDb = MockBackend.init();
-  let cachedBusiness = cachedDb.businesses.find(
+  const findBusiness = (db) => db.businesses.find(
     (business) => business.ownerUserId === user.id || business.ownerId === user.id || business.id === user.businessId
   );
+  let cachedBusiness = findBusiness(cachedDb);
+  let initialSyncComplete = false;
+  let teamRefreshStarted = false;
   hydrateSidebar(user, cachedBusiness);
 
-  const db = await MockBackend.syncNow();
-  cachedBusiness = db.businesses.find(
-    (business) => business.ownerUserId === user.id || business.ownerId === user.id || business.id === user.businessId
-  );
-  try {
-    await refreshHospitalTeamFromBackend(cachedBusiness);
-    await syncHospitalAppointmentsToBackend(MockBackend.init(), cachedBusiness);
-  } catch (error) {
-    if (error.status === 401 || error.status === 403) {
-      Auth.logout();
-      return;
-    }
-    if (!handleMissingHospitalAccount(error)) {
-      UI.showToast(`Secure hospital data could not be refreshed: ${error.message}`, 'error');
-    }
-  }
-  renderBusinessPortal(db);
+  if (cachedBusiness) renderBusinessPortal(cachedDb);
 
-  if (document.body.dataset.page === 'business-team' && cachedBusiness) {
+  const startTeamRefresh = () => {
+    if (document.body.dataset.page !== 'business-team' || !cachedBusiness || teamRefreshStarted) return;
+    teamRefreshStarted = true;
     let refreshingTeam = false;
     let lastTeamRefreshError = '';
     window.setInterval(async () => {
@@ -63,23 +52,61 @@ document.addEventListener('DOMContentLoaded', async () => {
         refreshingTeam = false;
       }
     }, 15000);
-  }
+  };
+
+  const renderUpdatedDatabase = (updatedDb) => {
+    cachedBusiness = findBusiness(updatedDb);
+    if (cachedBusiness || initialSyncComplete) renderBusinessPortal(updatedDb);
+    else hydrateSidebar(user, null);
+    scheduleHospitalAppointmentSync(updatedDb, cachedBusiness);
+    startTeamRefresh();
+  };
 
   window.addEventListener('secondserve:db-updated', (event) => {
-    renderBusinessPortal(event.detail);
-    scheduleHospitalAppointmentSync(event.detail, cachedBusiness);
+    renderUpdatedDatabase(event.detail);
   });
   window.addEventListener('storage', (event) => {
     if (event.key !== APP_CONFIG.STORAGE_KEYS.DB_STATE || !event.newValue) return;
     try {
       const updatedDb = JSON.parse(event.newValue);
-      renderBusinessPortal(updatedDb);
-      scheduleHospitalAppointmentSync(updatedDb, cachedBusiness);
+      renderUpdatedDatabase(updatedDb);
     } catch (error) {
       console.warn('Updated business portal data could not be read:', error);
       UI.showToast('Could not refresh platform data. Reload the business portal to try again.', 'error');
     }
   });
+
+  startTeamRefresh();
+
+  const refreshBusinessData = async () => {
+    try {
+      const db = await MockBackend.syncNow();
+      initialSyncComplete = true;
+      cachedBusiness = findBusiness(db);
+      renderBusinessPortal(db);
+      startTeamRefresh();
+      if (!cachedBusiness) return;
+
+      try {
+        await refreshHospitalTeamFromBackend(cachedBusiness);
+        renderBusinessPortal(MockBackend.init());
+        await syncHospitalAppointmentsToBackend(MockBackend.init(), cachedBusiness);
+      } catch (error) {
+        if (error.status === 401 || error.status === 403) {
+          Auth.logout();
+          return;
+        }
+        if (!handleMissingHospitalAccount(error)) {
+          UI.showToast(`Secure hospital data could not be refreshed: ${error.message}`, 'error');
+        }
+      }
+    } catch (error) {
+      initialSyncComplete = true;
+      UI.showToast(`Hospital data could not be synchronized: ${error.message}`, 'error');
+    }
+  };
+
+  refreshBusinessData();
 });
 
 function renderBusinessPortal(updatedDb) {
